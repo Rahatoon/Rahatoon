@@ -101,8 +101,10 @@ export function MenuBar({ activeApp }: Props) {
   ];
 
   return (
-    <div
-      role="menubar"
+    // Deliberately not role="menubar". That role promises full menubar
+    // keyboard semantics, and the buttons here are menu triggers rather than
+    // menuitems, which is a contract the markup would be breaking.
+    <nav
       aria-label="Menu bar"
       className="fixed inset-x-0 top-0 z-50 flex h-6 items-center justify-between px-2 text-xs text-foreground"
       style={{
@@ -138,6 +140,6 @@ export function MenuBar({ activeApp }: Props) {
         <Battery size={17} level={0.72} />
         <Clock />
       </div>
-    </div>
+    </nav>
   );
 }

@@ -54,7 +54,9 @@
   --surface: #ffffff;
   --surface-secondary: var(--color-chrome-light);
   --foreground: #1a1a1a;
-  --foreground-muted: rgba(26, 26, 26, 0.6);
+  /* 0.6 alpha only reaches about 4.0:1 for small text on the secondary
+     surface, which is where captions and placeholders sit. */
+  --foreground-muted: rgba(26, 26, 26, 0.72);
 
   /* Traffic lights on an unfocused window. */
   --traffic-idle: rgba(0, 0, 0, 0.22);

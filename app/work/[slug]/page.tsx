@@ -27,11 +27,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: project.title,
       description: project.subtitle,
       type: "article",
+      images: [
+        {
+          url: `/api/og?slug=${project.slug}`,
+          width: 1200,
+          height: 630,
+          alt: `${project.title}, ${project.subtitle}`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: project.title,
       description: project.subtitle,
+      images: [`/api/og?slug=${project.slug}`],
     },
   };
 }

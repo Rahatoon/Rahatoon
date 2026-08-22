@@ -18,12 +18,24 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
+  // Needed so the per project OG image URLs resolve to absolute ones.
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://rahatoon.vercel.app",
+  ),
   title: {
     default: "Rahatoon, portfolio of Raha Khodabakhshi",
     template: "%s, Rahatoon",
   },
   description:
     "Rahatoon is the portfolio of Raha Khodabakhshi: immersive installation, creative technology, brand identity and conceptual fashion, presented as an operating system.",
+  openGraph: {
+    type: "website",
+    title: "Rahatoon, portfolio of Raha Khodabakhshi",
+    description:
+      "Immersive installation, creative technology, brand identity and conceptual fashion.",
+    images: [{ url: "/api/og", width: 1200, height: 630, alt: "Rahatoon" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/api/og"] },
 };
 
 export default function RootLayout({
