@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* The menu bar's appearance control writes data-theme on <html>, so the dark:
+   variant has to follow that attribute rather than the media query. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --font-ui: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -53,8 +57,10 @@
   --foreground-muted: rgba(26, 26, 26, 0.6);
 }
 
+/* The dark palette is applied from two places: the system preference (unless
+   the menu bar has explicitly chosen light), and an explicit dark choice. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --window-border: rgba(255, 255, 255, 0.12);
     --window-shadow:
       0 24px 68px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -70,6 +76,20 @@
        3.4:1 on this surface, this lift clears 4.5:1 for link and focus text. */
     --color-accent: #8fb0f5;
   }
+}
+
+:root[data-theme="dark"] {
+  --window-border: rgba(255, 255, 255, 0.12);
+  --window-shadow:
+    0 24px 68px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --window-shadow-unfocused: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --sidebar-tint: rgba(30, 30, 30, 0.72);
+
+  --surface: #202020;
+  --surface-secondary: var(--color-chrome-dark);
+  --foreground: #f2f2f2;
+  --foreground-muted: rgba(242, 242, 242, 0.6);
+  --color-accent: #8fb0f5;
 }
 
 body {
