@@ -27,13 +27,27 @@ type Props = {
   onOpen: (project: OSProject) => void;
   onGetInfo: (project: OSProject) => void;
   onQuickLook: (project: OSProject) => void;
+  /** View mode lives on the window when one owns it, so the View menu and the
+   *  segmented control drive the same state. */
+  view?: ViewMode;
+  onViewChange?: (view: ViewMode) => void;
 };
 
-export function Finder({ projects, initialFolder, onOpen, onGetInfo, onQuickLook }: Props) {
+export function Finder({
+  projects,
+  initialFolder,
+  onOpen,
+  onGetInfo,
+  onQuickLook,
+  view: controlledView,
+  onViewChange,
+}: Props) {
   const [location, setLocation] = useState<Location>(
     initialFolder ? { kind: "folder", folder: initialFolder } : { kind: "favourite", id: "all" },
   );
-  const [view, setView] = useState<ViewMode>("icon");
+  const [uncontrolledView, setUncontrolledView] = useState<ViewMode>("icon");
+  const view = controlledView ?? uncontrolledView;
+  const setView = onViewChange ?? setUncontrolledView;
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [sort, setSort] = useState<{ key: SortKey; ascending: boolean }>({
@@ -140,7 +154,7 @@ export function Finder({ projects, initialFolder, onOpen, onGetInfo, onQuickLook
               onClick={() => setView(mode.id)}
               className={`px-2.5 py-1 text-2xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
                 view === mode.id
-                  ? "bg-accent text-white"
+                  ? "bg-accent text-[var(--accent-contrast)]"
                   : "bg-transparent hover:bg-black/5 dark:hover:bg-white/10"
               }`}
             >
@@ -284,7 +298,7 @@ function SidebarItem({
         onClick={onClick}
         aria-current={active || undefined}
         className={`flex w-full items-center gap-1.5 rounded px-2 py-1 text-left text-2xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
-          active ? "bg-accent text-white" : "hover:bg-black/5 dark:hover:bg-white/10"
+          active ? "bg-accent text-[var(--accent-contrast)]" : "hover:bg-black/5 dark:hover:bg-white/10"
         }`}
       >
         {folder ? <FolderGlyph size={13} /> : <DocumentGlyph size={13} />}
@@ -404,7 +418,7 @@ function ListView({
             aria-selected={selected === project.slug}
             className={`cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
               selected === project.slug
-                ? "bg-accent text-white"
+                ? "bg-accent text-[var(--accent-contrast)]"
                 : "odd:bg-black/[0.025] hover:bg-black/5 dark:odd:bg-white/[0.03] dark:hover:bg-white/10"
             }`}
           >

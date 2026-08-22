@@ -97,7 +97,7 @@ export function Menu({
         onPointerEnter={() => barActive && !open && onOpen()}
         className={`flex h-6 items-center gap-1 rounded px-2 text-xs whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
           bold ? "font-semibold" : ""
-        } ${open ? "bg-accent text-white" : "hover:bg-black/10 dark:hover:bg-white/15"}`}
+        } ${open ? "bg-accent text-[var(--accent-contrast)]" : "hover:bg-black/10 dark:hover:bg-white/15"}`}
       >
         {children ?? label}
       </button>
@@ -133,7 +133,7 @@ function MenuRow({ item, onClose }: { item: Extract<MenuItem, { kind: "item" }>;
     "flex w-full items-center justify-between gap-6 rounded px-2 py-1 text-left text-xs focus-visible:outline-none " +
     (item.disabled
       ? "cursor-default text-foreground-muted opacity-50"
-      : "hover:bg-accent hover:text-white focus-visible:bg-accent focus-visible:text-white");
+      : "hover:bg-accent hover:text-[var(--accent-contrast)] focus-visible:bg-accent focus-visible:text-[var(--accent-contrast)]");
 
   const body = (
     <>

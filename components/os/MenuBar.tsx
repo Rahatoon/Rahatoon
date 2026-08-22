@@ -7,12 +7,27 @@ import { Battery, Moon, Rosette, Sun, Wifi } from "@/components/icons/Glyphs";
 import { useTheme } from "@/lib/useTheme";
 import { CONTACT_EMAIL } from "@/content/links";
 
+export type MenuCommands = {
+  newFinderWindow: () => void;
+  openAbout: () => void;
+  /** Null when the frontmost window has no project behind it. */
+  getInfo: (() => void) | null;
+  closeWindow: (() => void) | null;
+  minimiseWindow: (() => void) | null;
+  zoomWindow: (() => void) | null;
+  bringAllToFront: (() => void) | null;
+  /** Null unless the frontmost window is a Finder. */
+  setFinderView: ((view: "icon" | "list" | "gallery") => void) | null;
+  finderView: "icon" | "list" | "gallery" | null;
+};
+
 type Props = {
   /** Name of the frontmost app, shown in semibold next to the rosette. */
   activeApp: string;
+  commands: MenuCommands;
 };
 
-export function MenuBar({ activeApp }: Props) {
+export function MenuBar({ activeApp, commands }: Props) {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const { theme, preference, setPreference, toggle } = useTheme();
 
@@ -24,10 +39,10 @@ export function MenuBar({ activeApp }: Props) {
     onClose: close,
   });
 
-  // Items are disabled where the feature does not exist yet, rather than
-  // hidden, so the menus stay honest about what the shell can currently do.
+  // Items are greyed out when they do not apply to what is currently open,
+  // rather than hidden, so the menus stay honest about the shell's state.
   const rosetteItems: MenuItem[] = [
-    { kind: "item", label: "About This Portfolio", disabled: true },
+    { kind: "item", label: "About This Portfolio", onSelect: commands.openAbout },
     { kind: "separator" },
     { kind: "item", label: "Download CV", href: "/cv" },
     { kind: "item", label: "Contact", href: `mailto:${CONTACT_EMAIL}`, external: true },
@@ -42,12 +57,28 @@ export function MenuBar({ activeApp }: Props) {
   ];
 
   const fileItems: MenuItem[] = [
-    { kind: "item", label: "New Finder Window", shortcut: "⌘N", disabled: true },
-    { kind: "item", label: "Open", shortcut: "⌘O", disabled: true },
+    {
+      kind: "item",
+      label: "New Finder Window",
+      shortcut: "⌘N",
+      onSelect: commands.newFinderWindow,
+    },
     { kind: "separator" },
-    { kind: "item", label: "Get Info", shortcut: "⌘I", disabled: true },
+    {
+      kind: "item",
+      label: "Get Info",
+      shortcut: "⌘I",
+      disabled: !commands.getInfo,
+      onSelect: () => commands.getInfo?.(),
+    },
     { kind: "separator" },
-    { kind: "item", label: "Close Window", shortcut: "⌘W", disabled: true },
+    {
+      kind: "item",
+      label: "Close Window",
+      shortcut: "⌘W",
+      disabled: !commands.closeWindow,
+      onSelect: () => commands.closeWindow?.(),
+    },
   ];
 
   const editItems: MenuItem[] = [
@@ -62,9 +93,14 @@ export function MenuBar({ activeApp }: Props) {
   ];
 
   const viewItems: MenuItem[] = [
-    { kind: "item", label: "as Icons", shortcut: "⌘1", disabled: true },
-    { kind: "item", label: "as List", shortcut: "⌘2", disabled: true },
-    { kind: "item", label: "as Gallery", shortcut: "⌘3", disabled: true },
+    ...(["icon", "list", "gallery"] as const).map((mode, index) => ({
+      kind: "item" as const,
+      label: `as ${mode === "icon" ? "Icons" : mode === "list" ? "List" : "Gallery"}`,
+      shortcut: `⌘${index + 1}`,
+      checked: commands.finderView === mode,
+      disabled: !commands.setFinderView,
+      onSelect: () => commands.setFinderView?.(mode),
+    })),
     { kind: "separator" },
     {
       kind: "item",
@@ -87,10 +123,26 @@ export function MenuBar({ activeApp }: Props) {
   ];
 
   const windowItems: MenuItem[] = [
-    { kind: "item", label: "Minimise", shortcut: "⌘M", disabled: true },
-    { kind: "item", label: "Zoom", disabled: true },
+    {
+      kind: "item",
+      label: "Minimise",
+      shortcut: "⌘M",
+      disabled: !commands.minimiseWindow,
+      onSelect: () => commands.minimiseWindow?.(),
+    },
+    {
+      kind: "item",
+      label: "Zoom",
+      disabled: !commands.zoomWindow,
+      onSelect: () => commands.zoomWindow?.(),
+    },
     { kind: "separator" },
-    { kind: "item", label: "Bring All to Front", disabled: true },
+    {
+      kind: "item",
+      label: "Bring All to Front",
+      disabled: !commands.bringAllToFront,
+      onSelect: () => commands.bringAllToFront?.(),
+    },
   ];
 
   const helpItems: MenuItem[] = [

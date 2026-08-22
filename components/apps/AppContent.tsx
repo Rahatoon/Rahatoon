@@ -5,6 +5,7 @@ import { Finder } from "./Finder";
 import { GetInfo } from "./GetInfo";
 import { Notes } from "./Notes";
 import { Terminal } from "./Terminal";
+import { Trash } from "./Trash";
 import type { OSProject } from "@/lib/osData";
 import type { AppId } from "@/lib/useWindowManager";
 import type { Folder } from "@/lib/schema";
@@ -19,6 +20,9 @@ type Handlers = {
   onOpenCaseStudy: (project: OSProject) => void;
   onGetInfo: (project: OSProject) => void;
   onQuickLook: (project: OSProject) => void;
+  onOpenFolder?: (folder: Folder) => void;
+  /** Persists Finder's view mode onto the window that owns it. */
+  onViewChange?: (view: "icon" | "list" | "gallery") => void;
 };
 
 /**
@@ -54,6 +58,8 @@ export function AppContent({
           onOpen={handlers.onOpenCaseStudy}
           onGetInfo={handlers.onGetInfo}
           onQuickLook={handlers.onQuickLook}
+          view={spec.payload?.view as "icon" | "list" | "gallery" | undefined}
+          onViewChange={handlers.onViewChange}
         />
       );
 
@@ -62,6 +68,9 @@ export function AppContent({
 
     case "terminal":
       return <Terminal projects={projects} onOpen={handlers.onOpenCaseStudy} />;
+
+    case "trash":
+      return <Trash onOpenConcepts={() => handlers.onOpenFolder?.("concepts")} />;
 
     default:
       return <Missing what="app" />;

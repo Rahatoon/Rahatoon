@@ -8,6 +8,7 @@ import { QuickLook } from "@/components/apps/QuickLook";
 import { TimeMachine } from "@/components/apps/TimeMachine";
 import { useWindowManager } from "@/lib/useWindowManager";
 import type { OSProject } from "@/lib/osData";
+import { FOLDER_LABELS } from "@/lib/schema";
 
 type Props = {
   projects: OSProject[];
@@ -27,6 +28,7 @@ export function WindowManager({ projects, aboutHtml }: Props) {
     closeQuickLook,
     timeMachineSlug,
     closeTimeMachine,
+    setPayload,
   } = useWindowManager();
 
   const openCaseStudy = useCallback(
@@ -54,6 +56,12 @@ export function WindowManager({ projects, aboutHtml }: Props) {
     [open],
   );
 
+  const openFolder = useCallback(
+    (folder: string, title: string) =>
+      open({ appId: "finder", title, payload: { folder }, width: 820, height: 540 }),
+    [open],
+  );
+
   // Window keyboard shortcuts. Meta on macOS, Control elsewhere, so the same
   // bindings work on a PC keyboard.
   useEffect(() => {
@@ -64,6 +72,12 @@ export function WindowManager({ projects, aboutHtml }: Props) {
       if (event.key === "`") {
         event.preventDefault();
         cycle();
+        return;
+      }
+
+      if (event.key.toLowerCase() === "n") {
+        event.preventDefault();
+        open({ appId: "finder", title: "All Work", width: 820, height: 540 });
         return;
       }
 
@@ -86,6 +100,16 @@ export function WindowManager({ projects, aboutHtml }: Props) {
           if (project) openGetInfo(project);
           break;
         }
+        // Finder view modes, which live on the focused window's payload.
+        case "1":
+        case "2":
+        case "3": {
+          if (focused.appId !== "finder") break;
+          event.preventDefault();
+          const view = { "1": "icon", "2": "list", "3": "gallery" }[event.key];
+          if (view) setPayload(focused.id, { view });
+          break;
+        }
         default:
           break;
       }
@@ -93,7 +117,7 @@ export function WindowManager({ projects, aboutHtml }: Props) {
 
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [windows, focusedId, close, minimise, cycle, projects, openGetInfo]);
+  }, [windows, focusedId, close, minimise, cycle, projects, openGetInfo, open, setPayload]);
 
   const quickLookProject = projects.find((p) => p.slug === quickLookSlug) ?? null;
   const timeMachineProject = projects.find((p) => p.slug === timeMachineSlug) ?? null;
@@ -116,6 +140,8 @@ export function WindowManager({ projects, aboutHtml }: Props) {
                 onOpenCaseStudy: openCaseStudy,
                 onGetInfo: openGetInfo,
                 onQuickLook: (project) => openQuickLook(project.slug),
+                onOpenFolder: (folder) => openFolder(folder, FOLDER_LABELS[folder]),
+                onViewChange: (view) => setPayload(win.id, { view }),
               }}
             />
           </Window>

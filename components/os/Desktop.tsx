@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { MenuBar } from "./MenuBar";
+import { MenuBar, type MenuCommands } from "./MenuBar";
 import { Dock, type DockAppId } from "./Dock";
 import { Wallpaper } from "./Wallpaper";
 import { DesktopIcons, folderItem, type DesktopItem } from "./DesktopIcons";
@@ -18,13 +18,25 @@ type Props = {
 const DOCK_APPS: Partial<Record<DockAppId, { appId: AppId; title: string }>> = {
   finder: { appId: "finder", title: "Finder" },
   "case-studies": { appId: "finder", title: "Case Studies" },
+  trash: { appId: "trash", title: "Trash" },
   notes: { appId: "notes", title: "Notes" },
   terminal: { appId: "terminal", title: "Terminal" },
 };
 
 export function Desktop({ projects, aboutHtml }: Props) {
-  const { open, windows, focusedId, dockRects, openQuickLook, openTimeMachine } =
-    useWindowManager();
+  const {
+    open,
+    windows,
+    focusedId,
+    dockRects,
+    openQuickLook,
+    openTimeMachine,
+    close,
+    minimise,
+    toggleZoom,
+    bringAllToFront,
+    setPayload,
+  } = useWindowManager();
 
   const items: DesktopItem[] = useMemo(() => {
     const heroes: DesktopItem[] = projects
@@ -101,6 +113,53 @@ export function Desktop({ projects, aboutHtml }: Props) {
     return withIterations?.slug ?? projects[0]?.slug ?? "";
   }, [windows, focusedId, projects]);
 
+  // The menu bar drives the same operations as the shortcuts and the window
+  // chrome. Anything that does not apply to the frontmost window is passed as
+  // null and renders greyed out rather than silently doing nothing.
+  const commands: MenuCommands = useMemo(() => {
+    const focused = windows.find((w) => w.id === focusedId) ?? null;
+    const focusedProject = focused?.payload?.slug
+      ? projects.find((p) => p.slug === focused.payload?.slug)
+      : undefined;
+    const isFinder = focused?.appId === "finder";
+
+    return {
+      newFinderWindow: () =>
+        open({ appId: "finder", title: "All Work", width: 820, height: 540 }),
+      openAbout: () => open({ appId: "notes", title: "Notes" }),
+      getInfo: focusedProject
+        ? () =>
+            open({
+              appId: "get-info",
+              title: `${focusedProject.title} Info`,
+              payload: { slug: focusedProject.slug },
+              width: 320,
+              height: 540,
+              resizable: false,
+            })
+        : null,
+      closeWindow: focused ? () => close(focused.id) : null,
+      minimiseWindow: focused ? () => minimise(focused.id) : null,
+      zoomWindow: focused?.resizable ? () => toggleZoom(focused.id) : null,
+      bringAllToFront: windows.length > 0 ? bringAllToFront : null,
+      setFinderView:
+        isFinder && focused ? (view) => setPayload(focused.id, { view }) : null,
+      finderView: isFinder
+        ? ((focused?.payload?.view as "icon" | "list" | "gallery") ?? "icon")
+        : null,
+    };
+  }, [
+    windows,
+    focusedId,
+    projects,
+    open,
+    close,
+    minimise,
+    toggleZoom,
+    bringAllToFront,
+    setPayload,
+  ]);
+
   const runningDockApps = useMemo(() => {
     const running = new Set<DockAppId>();
     for (const win of windows) {
@@ -115,7 +174,7 @@ export function Desktop({ projects, aboutHtml }: Props) {
   return (
     <div className="fixed inset-0 overflow-hidden">
       <Wallpaper />
-      <MenuBar activeApp={activeApp} />
+      <MenuBar activeApp={activeApp} commands={commands} />
 
       <main className="absolute inset-0 pt-6" aria-label="Desktop">
         <h1 className="sr-only">Rahatoon, portfolio of Raha Khodabakhshi</h1>

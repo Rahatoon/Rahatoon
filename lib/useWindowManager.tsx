@@ -16,6 +16,7 @@ export type AppId =
   | "get-info"
   | "notes"
   | "terminal"
+  | "trash"
   | "quick-look";
 
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -62,7 +63,11 @@ type WindowManagerValue = {
   toggleZoom: (id: string) => void;
   focus: (id: string) => void;
   setFrame: (id: string, frame: Rect) => void;
+  /** Merges into a window's payload, so app state such as Finder's view mode
+   *  lives on the window and can be driven from the menu bar. */
+  setPayload: (id: string, patch: Record<string, string>) => void;
   cycle: () => void;
+  bringAllToFront: () => void;
   runningApps: AppId[];
   /** Quick Look is modal over the whole shell, so it lives here, not in a window. */
   quickLookSlug: string | null;
@@ -218,6 +223,17 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
     setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, frame } : w)));
   }, []);
 
+  const setPayload = useCallback((id: string, patch: Record<string, string>) => {
+    setWindows((prev) =>
+      prev.map((w) => (w.id === id ? { ...w, payload: { ...w.payload, ...patch } } : w)),
+    );
+  }, []);
+
+  /** Bring every window forward, un-minimising any that were hidden. */
+  const bringAllToFront = useCallback(() => {
+    setWindows((prev) => prev.map((w) => ({ ...w, minimised: false })));
+  }, []);
+
   /** cmd+` : send the front window to the back so the next one comes forward. */
   const cycle = useCallback(() => {
     setWindows((prev) => {
@@ -253,7 +269,9 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
       toggleZoom,
       focus,
       setFrame,
+      setPayload,
       cycle,
+      bringAllToFront,
       runningApps,
       quickLookSlug,
       openQuickLook,
@@ -272,7 +290,9 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
       toggleZoom,
       focus,
       setFrame,
+      setPayload,
       cycle,
+      bringAllToFront,
       runningApps,
       quickLookSlug,
       openQuickLook,

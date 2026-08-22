@@ -58,6 +58,10 @@
      surface, which is where captions and placeholders sit. */
   --foreground-muted: rgba(26, 26, 26, 0.72);
 
+  /* Text drawn on top of the accent. The accent flips light in dark mode, so
+     white on it drops to about 2.2:1 and this has to flip with it. */
+  --accent-contrast: #ffffff;
+
   /* Traffic lights on an unfocused window. */
   --traffic-idle: rgba(0, 0, 0, 0.22);
   --titlebar: rgba(246, 246, 246, 0.82);
@@ -81,6 +85,7 @@
     /* macOS lightens its system blue in dark mode. #3B6FE0 only reaches about
        3.4:1 on this surface, this lift clears 4.5:1 for link and focus text. */
     --color-accent: #8fb0f5;
+    --accent-contrast: #0f1f38;
     --traffic-idle: rgba(255, 255, 255, 0.26);
     --titlebar: rgba(46, 46, 46, 0.86);
   }
@@ -98,6 +103,7 @@
   --foreground: #f2f2f2;
   --foreground-muted: rgba(242, 242, 242, 0.6);
   --color-accent: #8fb0f5;
+  --accent-contrast: #0f1f38;
   --traffic-idle: rgba(255, 255, 255, 0.26);
   --titlebar: rgba(46, 46, 46, 0.86);
 }

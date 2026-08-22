@@ -78,7 +78,7 @@ export function QuickLook({
           <button
             type="button"
             onClick={onOpen}
-            className="ml-auto shrink-0 rounded-md bg-accent px-3 py-1 text-2xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="ml-auto shrink-0 rounded-md bg-accent px-3 py-1 text-2xs text-[var(--accent-contrast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Open
           </button>

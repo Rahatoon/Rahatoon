@@ -212,10 +212,10 @@ export function DesktopIcons({ items, onOpen, onGetInfo, onQuickLook }: Props) {
                 entry.action();
                 setMenu(null);
               }}
-              className={`flex w-full rounded px-2 py-1 text-left text-xs focus-visible:bg-accent focus-visible:text-white focus-visible:outline-none ${
+              className={`flex w-full rounded px-2 py-1 text-left text-xs focus-visible:bg-accent focus-visible:text-[var(--accent-contrast)] focus-visible:outline-none ${
                 entry.disabled
                   ? "cursor-default text-foreground-muted opacity-50"
-                  : "hover:bg-accent hover:text-white"
+                  : "hover:bg-accent hover:text-[var(--accent-contrast)]"
               }`}
             >
               {entry.label}
