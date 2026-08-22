@@ -3,6 +3,7 @@
 import { Desktop } from "./Desktop";
 import { PlainIndex } from "./PlainIndex";
 import { TabletShell } from "@/components/tablet/TabletShell";
+import { PhoneShell } from "@/components/phone/PhoneShell";
 import { useDeviceClass } from "@/lib/useDeviceClass";
 import { WindowManagerProvider } from "@/lib/useWindowManager";
 import type { OSProject } from "@/lib/osData";
@@ -34,6 +35,8 @@ export function Shell({
         <Desktop projects={projects} aboutHtml={aboutHtml} />
       ) : deviceClass === "tablet" ? (
         <TabletShell projects={projects} aboutHtml={aboutHtml} />
+      ) : deviceClass === "phone" ? (
+        <PhoneShell projects={projects} aboutHtml={aboutHtml} />
       ) : (
         <PlainIndex projects={projects} />
       )}

@@ -12,17 +12,33 @@ import { useWindowManager } from "@/lib/useWindowManager";
  * compiled to HTML at build time in content/manifest.ts, so opening a project
  * here and opening its URL directly show the same words.
  */
-export function CaseStudyApp({ project }: { project: OSProject }) {
+export function CaseStudyApp({
+  project,
+  variant = "window",
+}: {
+  project: OSProject;
+  /** "phone" reads as an article: 17px body and a generous line height. */
+  variant?: "window" | "phone";
+}) {
+  const phone = variant === "phone";
   const facts = getProjectFacts(project);
   const { openTimeMachine } = useWindowManager();
 
   return (
-    <article className="mx-auto max-w-[640px] px-7 py-8 text-foreground">
+    <article
+      className={`mx-auto max-w-[640px] text-foreground ${
+        phone ? "px-5 pb-16 pt-2" : "px-7 py-8"
+      }`}
+    >
       <header className="mb-6">
         <p className="font-mono text-2xs uppercase tracking-widest text-foreground-muted">
           {facts.find((f) => f.label === "Folder")?.value}
         </p>
-        <h1 className="mt-1.5 font-display text-4xl leading-tight">{project.title}</h1>
+        <h1
+          className={`mt-1.5 font-display leading-tight ${phone ? "text-3xl" : "text-4xl"}`}
+        >
+          {project.title}
+        </h1>
         <p className="mt-2 text-sm text-foreground-muted">{project.subtitle}</p>
       </header>
 
@@ -38,7 +54,7 @@ export function CaseStudyApp({ project }: { project: OSProject }) {
       </dl>
 
       <div
-        className="case-study-body text-sm leading-[1.65]"
+        className={`case-study-body ${phone ? "text-body leading-[1.6]" : "text-sm leading-[1.65]"}`}
         // Compiled at build time from content we author, never user input.
         dangerouslySetInnerHTML={{ __html: project.bodyHtml }}
       />
