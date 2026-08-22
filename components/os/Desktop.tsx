@@ -1,21 +1,27 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { MenuBar } from "./MenuBar";
 import { Dock, type DockAppId } from "./Dock";
 import { Wallpaper } from "./Wallpaper";
 import { DesktopIcons, folderItem, type DesktopItem } from "./DesktopIcons";
-import { FOLDER_ORDER } from "@/lib/osData";
-import type { OSProject } from "@/lib/osData";
+import { WindowManager } from "@/components/window/WindowManager";
+import { FOLDER_ORDER, type OSProject } from "@/lib/osData";
+import { useWindowManager, type AppId } from "@/lib/useWindowManager";
 
 type Props = {
   projects: OSProject[];
 };
 
+/** Dock ids that map onto a real window, and the window each one opens. */
+const DOCK_APPS: Partial<Record<DockAppId, { appId: AppId; title: string }>> = {
+  finder: { appId: "finder", title: "Finder" },
+  notes: { appId: "notes", title: "Notes" },
+  terminal: { appId: "terminal", title: "Terminal" },
+};
+
 export function Desktop({ projects }: Props) {
-  const router = useRouter();
-  const [runningApps] = useState<DockAppId[]>([]);
+  const { open, windows, focusedId, dockRects } = useWindowManager();
 
   const items: DesktopItem[] = useMemo(() => {
     const heroes: DesktopItem[] = projects
@@ -41,23 +47,88 @@ export function Desktop({ projects }: Props) {
     return [...heroes, ...folders];
   }, [projects]);
 
-  // Windows arrive in phase 4. Until then opening a project goes to its real
-  // route, which is the same content the window will show.
-  const open = (item: DesktopItem) => {
-    if (item.kind === "project") router.push(`/work/${item.slug}`);
+  const openItem = (item: DesktopItem) => {
+    if (item.kind === "project") {
+      const project = projects.find((p) => p.slug === item.slug);
+      open({
+        appId: "case-study",
+        title: project?.title ?? item.title,
+        payload: { slug: item.slug },
+        width: 760,
+        height: 560,
+      });
+      return;
+    }
+    open({
+      appId: "finder",
+      title: item.title,
+      payload: { folder: item.folder },
+      width: 820,
+      height: 540,
+    });
   };
+
+  const getInfo = (item: DesktopItem) => {
+    if (item.kind !== "project") return;
+    const project = projects.find((p) => p.slug === item.slug);
+    open({
+      appId: "get-info",
+      title: `${project?.title ?? item.title} Info`,
+      payload: { slug: item.slug },
+      width: 320,
+      height: 520,
+      resizable: false,
+    });
+  };
+
+  // The frontmost window names the active app in the menu bar, as macOS does.
+  const activeApp = useMemo(() => {
+    const focused = windows.find((w) => w.id === focusedId);
+    if (!focused) return "Finder";
+    return focused.appId === "case-study" ? "Case Studies" : titleCase(focused.appId);
+  }, [windows, focusedId]);
+
+  const runningDockApps = useMemo(() => {
+    const running = new Set<DockAppId>();
+    for (const win of windows) {
+      if (win.appId === "case-study") running.add("case-studies");
+      else if (win.appId === "finder") running.add("finder");
+      else if (win.appId === "notes") running.add("notes");
+      else if (win.appId === "terminal") running.add("terminal");
+    }
+    return Array.from(running);
+  }, [windows]);
 
   return (
     <div className="fixed inset-0 overflow-hidden">
       <Wallpaper />
-      <MenuBar activeApp="Finder" />
+      <MenuBar activeApp={activeApp} />
 
       <main className="absolute inset-0 pt-6" aria-label="Desktop">
         <h1 className="sr-only">Rahatoon, portfolio of Raha Khodabakhshi</h1>
-        <DesktopIcons items={items} onOpen={open} />
+        <DesktopIcons items={items} onOpen={openItem} onGetInfo={getInfo} />
+        <WindowManager projects={projects} />
       </main>
 
-      <Dock runningApps={runningApps} />
+      <Dock
+        runningApps={runningDockApps}
+        onOpenApp={(id) => {
+          const app = DOCK_APPS[id];
+          if (!app) return;
+          open({ appId: app.appId, title: app.title });
+        }}
+        registerRect={(id, rect) => {
+          const appId = id === "case-studies" ? "case-study" : id;
+          dockRects.current.set(appId, rect);
+        }}
+      />
     </div>
   );
+}
+
+function titleCase(value: string): string {
+  return value
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 }

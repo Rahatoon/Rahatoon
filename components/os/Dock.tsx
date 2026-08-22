@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValue,
@@ -89,9 +89,11 @@ const ENTRIES: DockEntry[] = [
 type Props = {
   runningApps?: DockAppId[];
   onOpenApp?: (id: DockAppId) => void;
+  /** Reports icon rectangles so a minimising window can fly into the right one. */
+  registerRect?: (id: string, rect: DOMRect) => void;
 };
 
-export function Dock({ runningApps = [], onOpenApp }: Props) {
+export function Dock({ runningApps = [], onOpenApp, registerRect }: Props) {
   const pointerX = useMotionValue<number>(Number.POSITIVE_INFINITY);
   const reduceMotion = useReducedMotion();
 
@@ -101,14 +103,23 @@ export function Dock({ runningApps = [], onOpenApp }: Props) {
   const itemRefs = useRef(new Map<string, HTMLElement>());
   const [centres, setCentres] = useState<Record<string, number>>({});
 
-  const measure = () => {
+  const measure = useCallback(() => {
     const next: Record<string, number> = {};
     for (const [id, el] of itemRefs.current) {
       const rect = el.getBoundingClientRect();
       next[id] = rect.left + rect.width / 2;
+      registerRect?.(id, rect);
     }
     setCentres(next);
-  };
+  }, [registerRect]);
+
+  // Publish resting rects once on mount and after any resize, so minimise has
+  // a target even if the pointer has never been near the dock.
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-3">

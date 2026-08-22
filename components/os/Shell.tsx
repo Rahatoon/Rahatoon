@@ -3,6 +3,7 @@
 import { Desktop } from "./Desktop";
 import { PlainIndex } from "./PlainIndex";
 import { useDeviceClass } from "@/lib/useDeviceClass";
+import { WindowManagerProvider } from "@/lib/useWindowManager";
 import type { OSProject } from "@/lib/osData";
 
 /**
@@ -19,7 +20,13 @@ import type { OSProject } from "@/lib/osData";
 export function Shell({ projects }: { projects: OSProject[] }) {
   const deviceClass = useDeviceClass();
 
-  if (deviceClass === "desktop") return <Desktop projects={projects} />;
+  if (deviceClass === "desktop") {
+    return (
+      <WindowManagerProvider>
+        <Desktop projects={projects} />
+      </WindowManagerProvider>
+    );
+  }
 
   return <PlainIndex projects={projects} />;
 }

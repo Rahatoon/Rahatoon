@@ -1,0 +1,208 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { TrafficLights } from "./TrafficLights";
+import {
+  MIN_HEIGHT,
+  MIN_WIDTH,
+  useWindowManager,
+  type Rect,
+  type WindowInstance,
+} from "@/lib/useWindowManager";
+import { genieMinimiseDurationMs, windowOpenSpring } from "@/lib/physics";
+
+const MENU_BAR_HEIGHT = 24;
+
+/** The eight resize handles, and which edges each one moves. */
+const HANDLES = [
+  { id: "n", cls: "top-0 left-3 right-3 h-1.5 cursor-ns-resize", dx: 0, dy: -1, w: 0, h: -1 },
+  { id: "s", cls: "bottom-0 left-3 right-3 h-1.5 cursor-ns-resize", dx: 0, dy: 0, w: 0, h: 1 },
+  { id: "w", cls: "left-0 top-3 bottom-3 w-1.5 cursor-ew-resize", dx: -1, dy: 0, w: -1, h: 0 },
+  { id: "e", cls: "right-0 top-3 bottom-3 w-1.5 cursor-ew-resize", dx: 0, dy: 0, w: 1, h: 0 },
+  { id: "nw", cls: "top-0 left-0 h-3 w-3 cursor-nwse-resize", dx: -1, dy: -1, w: -1, h: -1 },
+  { id: "ne", cls: "top-0 right-0 h-3 w-3 cursor-nesw-resize", dx: 0, dy: -1, w: 1, h: -1 },
+  { id: "sw", cls: "bottom-0 left-0 h-3 w-3 cursor-nesw-resize", dx: -1, dy: 0, w: -1, h: 1 },
+  { id: "se", cls: "bottom-0 right-0 h-3 w-3 cursor-nwse-resize", dx: 0, dy: 0, w: 1, h: 1 },
+] as const;
+
+type Props = {
+  window: WindowInstance;
+  zIndex: number;
+  focused: boolean;
+  children: React.ReactNode;
+};
+
+export function Window({ window: win, zIndex, focused, children }: Props) {
+  const { close, minimise, toggleZoom, focus, setFrame, dockRects } = useWindowManager();
+  const reduceMotion = useReducedMotion();
+  const [genie, setGenie] = useState<{ x: number; y: number } | null>(null);
+  const frameRef = useRef(win.frame);
+  frameRef.current = win.frame;
+
+  // Keep windows on screen when the viewport shrinks.
+  useEffect(() => {
+    const onResize = () => {
+      const f = frameRef.current;
+      const maxX = globalThis.innerWidth - 80;
+      const maxY = globalThis.innerHeight - 80;
+      if (f.x <= maxX && f.y <= maxY) return;
+      setFrame(win.id, { ...f, x: Math.min(f.x, maxX), y: Math.min(f.y, maxY) });
+    };
+    globalThis.addEventListener("resize", onResize);
+    return () => globalThis.removeEventListener("resize", onResize);
+  }, [win.id, setFrame]);
+
+  const startDrag = (event: React.PointerEvent) => {
+    if (event.button !== 0) return;
+    focus(win.id);
+
+    const start = { x: event.clientX, y: event.clientY };
+    const origin = { ...frameRef.current };
+
+    const move = (e: PointerEvent) => {
+      setFrame(win.id, {
+        ...origin,
+        x: origin.x + (e.clientX - start.x),
+        // Never let the title bar hide behind the menu bar.
+        y: Math.max(MENU_BAR_HEIGHT, origin.y + (e.clientY - start.y)),
+      });
+    };
+    const up = () => {
+      globalThis.removeEventListener("pointermove", move);
+      globalThis.removeEventListener("pointerup", up);
+    };
+    globalThis.addEventListener("pointermove", move);
+    globalThis.addEventListener("pointerup", up);
+  };
+
+  const startResize = (event: React.PointerEvent, handle: (typeof HANDLES)[number]) => {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    focus(win.id);
+
+    const start = { x: event.clientX, y: event.clientY };
+    const origin = { ...frameRef.current };
+
+    const move = (e: PointerEvent) => {
+      const deltaX = e.clientX - start.x;
+      const deltaY = e.clientY - start.y;
+
+      let { x, y, width, height } = origin;
+
+      width = Math.max(MIN_WIDTH, origin.width + handle.w * deltaX);
+      height = Math.max(MIN_HEIGHT, origin.height + handle.h * deltaY);
+
+      // Dragging a left or top edge moves the origin as well as the size, and
+      // must stop moving once the minimum size is reached.
+      if (handle.dx === -1) x = origin.x + (origin.width - width);
+      if (handle.dy === -1) y = Math.max(MENU_BAR_HEIGHT, origin.y + (origin.height - height));
+
+      setFrame(win.id, { x, y, width, height });
+    };
+    const up = () => {
+      globalThis.removeEventListener("pointermove", move);
+      globalThis.removeEventListener("pointerup", up);
+    };
+    globalThis.addEventListener("pointermove", move);
+    globalThis.addEventListener("pointerup", up);
+  };
+
+  /** Genie: scale and skew down into this app's dock icon. */
+  const handleMinimise = () => {
+    if (reduceMotion) {
+      minimise(win.id);
+      return;
+    }
+    const rect = dockRects.current.get(win.appId);
+    const targetX = rect
+      ? rect.left + rect.width / 2 - (win.frame.x + win.frame.width / 2)
+      : 0;
+    const targetY = rect
+      ? rect.top - (win.frame.y + win.frame.height / 2)
+      : globalThis.innerHeight - win.frame.y;
+    setGenie({ x: targetX, y: targetY });
+    globalThis.setTimeout(() => {
+      setGenie(null);
+      minimise(win.id);
+    }, genieMinimiseDurationMs);
+  };
+
+  if (win.minimised) return null;
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-label={win.title}
+      aria-modal={false}
+      onPointerDown={() => focus(win.id)}
+      className="absolute flex flex-col overflow-hidden rounded-[10px] border"
+      style={{
+        left: win.frame.x,
+        top: win.frame.y,
+        width: win.frame.width,
+        height: win.frame.height,
+        zIndex,
+        borderColor: "var(--window-border)",
+        background: "var(--surface)",
+        // The focused window keeps the full shadow, unfocused ones drop back.
+        boxShadow: focused ? "var(--window-shadow)" : "var(--window-shadow-unfocused)",
+      }}
+      initial={reduceMotion ? { opacity: 0 } : { scale: 0.92, opacity: 0 }}
+      animate={
+        genie
+          ? { x: genie.x, y: genie.y, scale: 0.06, skewX: 22, opacity: 0 }
+          : { scale: 1, opacity: 1, x: 0, y: 0, skewX: 0 }
+      }
+      // Closing is a quick fade, not a spring: a closed window should leave the
+      // screen (and the DOM) immediately rather than ring out.
+      exit={{ scale: 0.96, opacity: 0, transition: { duration: 0.12 } }}
+      transition={
+        genie
+          ? { duration: genieMinimiseDurationMs / 1000, ease: [0.4, 0, 0.2, 1] }
+          : reduceMotion
+            ? { duration: 0.12 }
+            : windowOpenSpring
+      }
+    >
+      <div
+        onPointerDown={startDrag}
+        onDoubleClick={() => toggleZoom(win.id)}
+        className="flex h-9 shrink-0 cursor-default items-center gap-3 border-b px-3 backdrop-blur-xl"
+        style={{ borderColor: "var(--window-border)", background: "var(--titlebar)" }}
+      >
+        <TrafficLights
+          focused={focused}
+          onClose={() => close(win.id)}
+          onMinimise={handleMinimise}
+          onZoom={() => toggleZoom(win.id)}
+          zoomDisabled={!win.resizable}
+        />
+        <span
+          className={`pointer-events-none flex-1 truncate text-center text-xs font-semibold ${
+            focused ? "text-foreground" : "text-foreground-muted"
+          }`}
+        >
+          {win.title}
+        </span>
+        {/* Balances the traffic lights so the title sits centred. */}
+        <span aria-hidden className="w-[52px] shrink-0" />
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-auto">{children}</div>
+
+      {win.resizable &&
+        !win.zoomed &&
+        HANDLES.map((handle) => (
+          <div
+            key={handle.id}
+            onPointerDown={(event) => startResize(event, handle)}
+            className={`absolute ${handle.cls}`}
+            style={{ touchAction: "none" }}
+          />
+        ))}
+    </motion.div>
+  );
+}
+
+export type { Rect };

@@ -1,13 +1,16 @@
-import type { Project } from "@/lib/schema";
+import type { Project, ProjectFrontmatter } from "@/lib/schema";
 import { FOLDER_LABELS } from "@/lib/schema";
 
 export type ProjectFact = { label: string; value: string };
 
 /**
- * The role block shown identically on the plain /work/[slug] route and,
- * later, in the Get Info panel. One source of truth so both stay in sync.
+ * The role block, shown identically on the /work/[slug] route, in the Case
+ * Study window and in Get Info. One source of truth so they cannot drift.
+ *
+ * Takes the frontmatter rather than a full Project so the client side, which
+ * never receives the MDX body, can call it too.
  */
-export function getProjectFacts(project: Project): ProjectFact[] {
+export function getProjectFacts(project: ProjectFrontmatter): ProjectFact[] {
   const facts: ProjectFact[] = [
     { label: "Role", value: project.role },
     { label: "Team", value: project.team },

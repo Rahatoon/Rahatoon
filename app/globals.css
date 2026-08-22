@@ -55,6 +55,10 @@
   --surface-secondary: var(--color-chrome-light);
   --foreground: #1a1a1a;
   --foreground-muted: rgba(26, 26, 26, 0.6);
+
+  /* Traffic lights on an unfocused window. */
+  --traffic-idle: rgba(0, 0, 0, 0.22);
+  --titlebar: rgba(246, 246, 246, 0.82);
 }
 
 /* The dark palette is applied from two places: the system preference (unless
@@ -75,6 +79,8 @@
     /* macOS lightens its system blue in dark mode. #3B6FE0 only reaches about
        3.4:1 on this surface, this lift clears 4.5:1 for link and focus text. */
     --color-accent: #8fb0f5;
+    --traffic-idle: rgba(255, 255, 255, 0.26);
+    --titlebar: rgba(46, 46, 46, 0.86);
   }
 }
 
@@ -90,6 +96,8 @@
   --foreground: #f2f2f2;
   --foreground-muted: rgba(242, 242, 242, 0.6);
   --color-accent: #8fb0f5;
+  --traffic-idle: rgba(255, 255, 255, 0.26);
+  --titlebar: rgba(46, 46, 46, 0.86);
 }
 
 body {
@@ -97,6 +105,42 @@ body {
   color: var(--foreground);
   font-family: var(--font-ui);
   letter-spacing: var(--tracking-ui);
+}
+
+/* Case study bodies compiled from MDX, which arrive as bare HTML with no
+   classes to hang utilities off. */
+.case-study-body h2 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.case-study-body h3 {
+  margin-top: 1.25rem;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.case-study-body p {
+  margin-bottom: 0.85rem;
+}
+
+.case-study-body ul,
+.case-study-body ol {
+  margin-bottom: 0.85rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.case-study-body ol {
+  list-style: decimal;
+}
+
+.case-study-body a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

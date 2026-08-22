@@ -85,6 +85,8 @@ export const projectFrontmatterSchema = z.object({
 export type ProjectFrontmatter = z.infer<typeof projectFrontmatterSchema>;
 
 export type Project = ProjectFrontmatter & {
-  /** raw MDX body, used for excerpting and search, the rendered body comes from importing the .mdx file directly */
+  /** Raw MDX body, used for search and excerpting. */
   body: string;
+  /** The same body compiled to HTML, for the Case Study window in the shell. */
+  bodyHtml: string;
 };

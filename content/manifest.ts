@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { remark } from "remark";
+import html from "remark-html";
 import {
   FOLDERS,
   FOLDER_LABELS,
@@ -10,6 +12,16 @@ import {
 } from "@/lib/schema";
 
 const PROJECTS_DIR = path.join(process.cwd(), "content", "projects");
+
+/**
+ * Case study bodies are rendered in two places: the standalone /work/[slug]
+ * route, and the Case Study window inside the OS shell. The window lives in a
+ * client component and cannot import the MDX module, so the body is compiled
+ * to HTML here at build time and both places read from the same .mdx file.
+ */
+function compileBody(markdown: string): string {
+  return String(remark().use(html, { sanitize: false }).processSync(markdown));
+}
 
 function loadProjects(): Project[] {
   const files = fs
@@ -43,7 +55,8 @@ function loadProjects(): Project[] {
       continue;
     }
 
-    projects.push({ ...result.data, body: content.trim() });
+    const body = content.trim();
+    projects.push({ ...result.data, body, bodyHtml: compileBody(body) });
   }
 
   if (errors.length > 0) {
