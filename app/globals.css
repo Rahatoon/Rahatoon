@@ -18,6 +18,13 @@
   --color-traffic-zoom: #28c840;
   --color-traffic-zoom-ring: #1aab29;
 
+  /* Resolved from the :root / dark-mode blocks below, so utilities such as
+     bg-surface and text-foreground follow the active theme. */
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+
   --text-2xs: 0.6875rem; /* 11px */
   --text-2xs--line-height: 1.4;
   --text-xs: 0.75rem; /* 12px */
@@ -58,6 +65,10 @@
     --surface-secondary: var(--color-chrome-dark);
     --foreground: #f2f2f2;
     --foreground-muted: rgba(242, 242, 242, 0.6);
+
+    /* macOS lightens its system blue in dark mode. #3B6FE0 only reaches about
+       3.4:1 on this surface, this lift clears 4.5:1 for link and focus text. */
+    --color-accent: #8fb0f5;
   }
 }
 
@@ -76,5 +87,28 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  :root {
+    --surface: #ffffff;
+    --foreground: #000000;
+    --foreground-muted: #444444;
+    --window-border: rgba(0, 0, 0, 0.25);
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  a {
+    text-decoration: none;
+    color: #000000;
+  }
+
+  @page {
+    margin: 16mm;
   }
 }

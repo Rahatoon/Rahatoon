@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-const withMDX = createMDX({});
+const withMDX = createMDX({
+  options: {
+    // Strips the YAML block, which gray-matter reads separately in the
+    // manifest. Without this the frontmatter renders as body text.
+    remarkPlugins: [["remark-frontmatter", ["yaml"]]],
+  },
+});
 
 export default withMDX(nextConfig);
