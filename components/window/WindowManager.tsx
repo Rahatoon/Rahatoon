@@ -3,16 +3,11 @@
 import { useCallback, useEffect } from "react";
 import { AnimatePresence } from "motion/react";
 import { Window } from "./Window";
-import { CaseStudyApp } from "@/components/apps/CaseStudyApp";
-import { Finder } from "@/components/apps/Finder";
-import { GetInfo } from "@/components/apps/GetInfo";
-import { Notes } from "@/components/apps/Notes";
-import { Terminal } from "@/components/apps/Terminal";
+import { AppContent } from "@/components/apps/AppContent";
 import { QuickLook } from "@/components/apps/QuickLook";
 import { TimeMachine } from "@/components/apps/TimeMachine";
-import { useWindowManager, type WindowInstance } from "@/lib/useWindowManager";
+import { useWindowManager } from "@/lib/useWindowManager";
 import type { OSProject } from "@/lib/osData";
-import type { Folder } from "@/lib/schema";
 
 type Props = {
   projects: OSProject[];
@@ -113,13 +108,15 @@ export function WindowManager({ projects, aboutHtml }: Props) {
             zIndex={10 + index}
             focused={win.id === focusedId}
           >
-            <WindowContent
-              win={win}
+            <AppContent
+              spec={win}
               projects={projects}
               aboutHtml={aboutHtml}
-              onOpenCaseStudy={openCaseStudy}
-              onGetInfo={openGetInfo}
-              onQuickLook={(project) => openQuickLook(project.slug)}
+              handlers={{
+                onOpenCaseStudy: openCaseStudy,
+                onGetInfo: openGetInfo,
+                onQuickLook: (project) => openQuickLook(project.slug),
+              }}
             />
           </Window>
         ))}
@@ -145,58 +142,4 @@ export function WindowManager({ projects, aboutHtml }: Props) {
       </AnimatePresence>
     </>
   );
-}
-
-function WindowContent({
-  win,
-  projects,
-  aboutHtml,
-  onOpenCaseStudy,
-  onGetInfo,
-  onQuickLook,
-}: {
-  win: WindowInstance;
-  projects: OSProject[];
-  aboutHtml: string;
-  onOpenCaseStudy: (project: OSProject) => void;
-  onGetInfo: (project: OSProject) => void;
-  onQuickLook: (project: OSProject) => void;
-}) {
-  const project = projects.find((p) => p.slug === win.payload?.slug);
-
-  switch (win.appId) {
-    case "case-study":
-      return project ? (
-        <CaseStudyApp project={project} />
-      ) : (
-        <Missing what="project" />
-      );
-
-    case "get-info":
-      return project ? <GetInfo project={project} /> : <Missing what="project" />;
-
-    case "finder":
-      return (
-        <Finder
-          projects={projects}
-          initialFolder={win.payload?.folder as Folder | undefined}
-          onOpen={onOpenCaseStudy}
-          onGetInfo={onGetInfo}
-          onQuickLook={onQuickLook}
-        />
-      );
-
-    case "notes":
-      return <Notes aboutHtml={aboutHtml} />;
-
-    case "terminal":
-      return <Terminal projects={projects} onOpen={onOpenCaseStudy} />;
-
-    default:
-      return <Missing what="app" />;
-  }
-}
-
-function Missing({ what }: { what: string }) {
-  return <p className="p-6 text-sm text-foreground-muted">Could not find that {what}.</p>;
 }
