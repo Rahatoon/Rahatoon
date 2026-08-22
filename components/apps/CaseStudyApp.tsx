@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { OSProject } from "@/lib/osData";
 import { getProjectFacts, formatOutcome } from "@/lib/projectFacts";
+import { useWindowManager } from "@/lib/useWindowManager";
 
 /**
  * The case study reader inside the shell.
@@ -13,6 +14,7 @@ import { getProjectFacts, formatOutcome } from "@/lib/projectFacts";
  */
 export function CaseStudyApp({ project }: { project: OSProject }) {
   const facts = getProjectFacts(project);
+  const { openTimeMachine } = useWindowManager();
 
   return (
     <article className="mx-auto max-w-[640px] px-7 py-8 text-foreground">
@@ -51,7 +53,16 @@ export function CaseStudyApp({ project }: { project: OSProject }) {
       </section>
 
       <section className="mt-8">
-        <h2 className="mb-2 text-base font-semibold">Iterations</h2>
+        <div className="mb-2 flex items-baseline gap-3">
+          <h2 className="text-base font-semibold">Iterations</h2>
+          <button
+            type="button"
+            onClick={() => openTimeMachine(project.slug)}
+            className="font-mono text-2xs text-accent underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Open in Time Machine
+          </button>
+        </div>
         {project.iterations.length === 0 ? (
           <p className="text-xs text-foreground-muted">
             No iterations recorded for this project yet.

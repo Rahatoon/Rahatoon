@@ -9,6 +9,7 @@ import { GetInfo } from "@/components/apps/GetInfo";
 import { Notes } from "@/components/apps/Notes";
 import { Terminal } from "@/components/apps/Terminal";
 import { QuickLook } from "@/components/apps/QuickLook";
+import { TimeMachine } from "@/components/apps/TimeMachine";
 import { useWindowManager, type WindowInstance } from "@/lib/useWindowManager";
 import type { OSProject } from "@/lib/osData";
 import type { Folder } from "@/lib/schema";
@@ -29,6 +30,8 @@ export function WindowManager({ projects, aboutHtml }: Props) {
     quickLookSlug,
     openQuickLook,
     closeQuickLook,
+    timeMachineSlug,
+    closeTimeMachine,
   } = useWindowManager();
 
   const openCaseStudy = useCallback(
@@ -98,6 +101,7 @@ export function WindowManager({ projects, aboutHtml }: Props) {
   }, [windows, focusedId, close, minimise, cycle, projects, openGetInfo]);
 
   const quickLookProject = projects.find((p) => p.slug === quickLookSlug) ?? null;
+  const timeMachineProject = projects.find((p) => p.slug === timeMachineSlug) ?? null;
 
   return (
     <>
@@ -131,6 +135,12 @@ export function WindowManager({ projects, aboutHtml }: Props) {
               closeQuickLook();
             }}
           />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {timeMachineProject && (
+          <TimeMachine project={timeMachineProject} onClose={closeTimeMachine} />
         )}
       </AnimatePresence>
     </>

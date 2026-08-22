@@ -23,7 +23,8 @@ const DOCK_APPS: Partial<Record<DockAppId, { appId: AppId; title: string }>> = {
 };
 
 export function Desktop({ projects, aboutHtml }: Props) {
-  const { open, windows, focusedId, dockRects, openQuickLook } = useWindowManager();
+  const { open, windows, focusedId, dockRects, openQuickLook, openTimeMachine } =
+    useWindowManager();
 
   const items: DesktopItem[] = useMemo(() => {
     const heroes: DesktopItem[] = projects
@@ -90,6 +91,16 @@ export function Desktop({ projects, aboutHtml }: Props) {
     return focused.appId === "case-study" ? "Case Studies" : titleCase(focused.appId);
   }, [windows, focusedId]);
 
+  // Time Machine follows the frontmost case study. With nothing open it falls
+  // back to the first project that actually has iterations recorded, so the
+  // dock icon never lands on an empty state by accident.
+  const timeMachineTarget = useMemo(() => {
+    const focused = windows.find((w) => w.id === focusedId);
+    if (focused?.payload?.slug) return focused.payload.slug;
+    const withIterations = projects.find((p) => p.iterations.length > 0);
+    return withIterations?.slug ?? projects[0]?.slug ?? "";
+  }, [windows, focusedId, projects]);
+
   const runningDockApps = useMemo(() => {
     const running = new Set<DockAppId>();
     for (const win of windows) {
@@ -122,6 +133,10 @@ export function Desktop({ projects, aboutHtml }: Props) {
       <Dock
         runningApps={runningDockApps}
         onOpenApp={(id) => {
+          if (id === "time-machine") {
+            openTimeMachine(timeMachineTarget);
+            return;
+          }
           const app = DOCK_APPS[id];
           if (!app) return;
           open({ appId: app.appId, title: app.title });

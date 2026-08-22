@@ -68,6 +68,10 @@ type WindowManagerValue = {
   quickLookSlug: string | null;
   openQuickLook: (slug: string) => void;
   closeQuickLook: () => void;
+  /** Time Machine is a full screen takeover, so it sits beside the stack too. */
+  timeMachineSlug: string | null;
+  openTimeMachine: (slug: string) => void;
+  closeTimeMachine: () => void;
 };
 
 const WindowManagerContext = createContext<WindowManagerValue | null>(null);
@@ -75,6 +79,7 @@ const WindowManagerContext = createContext<WindowManagerValue | null>(null);
 export function WindowManagerProvider({ children }: { children: React.ReactNode }) {
   const [windows, setWindows] = useState<WindowInstance[]>([]);
   const [quickLookSlug, setQuickLookSlug] = useState<string | null>(null);
+  const [timeMachineSlug, setTimeMachineSlug] = useState<string | null>(null);
   const dockRects = useRef(new Map<string, DOMRect>());
   const counter = useRef(0);
   const cascade = useRef(0);
@@ -233,6 +238,8 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
 
   const openQuickLook = useCallback((slug: string) => setQuickLookSlug(slug), []);
   const closeQuickLook = useCallback(() => setQuickLookSlug(null), []);
+  const openTimeMachine = useCallback((slug: string) => setTimeMachineSlug(slug), []);
+  const closeTimeMachine = useCallback(() => setTimeMachineSlug(null), []);
 
   const value = useMemo(
     () => ({
@@ -251,6 +258,9 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
       quickLookSlug,
       openQuickLook,
       closeQuickLook,
+      timeMachineSlug,
+      openTimeMachine,
+      closeTimeMachine,
     }),
     [
       windows,
@@ -267,6 +277,9 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
       quickLookSlug,
       openQuickLook,
       closeQuickLook,
+      timeMachineSlug,
+      openTimeMachine,
+      closeTimeMachine,
     ],
   );
 
