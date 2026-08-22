@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --font-ui: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-display: var(--font-instrument-serif), ui-serif, serif;
+
+  --color-chrome-light: #f6f6f6;
+  --color-chrome-dark: #1e1e1e;
+  --color-accent: #3b6fe0;
+  --color-accent-persian: #1f6f6b;
+
+  --color-traffic-close: #ff5f57;
+  --color-traffic-close-ring: #e0443e;
+  --color-traffic-minimise: #febc2e;
+  --color-traffic-minimise-ring: #dea123;
+  --color-traffic-zoom: #28c840;
+  --color-traffic-zoom-ring: #1aab29;
+
+  --text-2xs: 0.6875rem; /* 11px */
+  --text-2xs--line-height: 1.4;
+  --text-xs: 0.75rem; /* 12px */
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.8125rem; /* 13px */
+  --text-sm--line-height: 1.4;
+  --text-base: 0.9375rem; /* 15px, UI base */
+  --text-base--line-height: 1.4;
+  --text-body: 1.0625rem; /* 17px, case study body */
+  --text-body--line-height: 1.6;
+
+  --tracking-ui: -0.011em;
+}
+
+:root {
+  --window-border: rgba(0, 0, 0, 0.14);
+  --window-shadow:
+    0 24px 68px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.12);
+  --window-shadow-unfocused: 0 12px 32px rgba(0, 0, 0, 0.16);
+  --menubar-blur: saturate(180%) blur(20px);
+  --sidebar-tint: rgba(246, 246, 246, 0.72);
+
+  --surface: #ffffff;
+  --surface-secondary: var(--color-chrome-light);
+  --foreground: #1a1a1a;
+  --foreground-muted: rgba(26, 26, 26, 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --window-border: rgba(255, 255, 255, 0.12);
+    --window-shadow:
+      0 24px 68px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --window-shadow-unfocused: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --sidebar-tint: rgba(30, 30, 30, 0.72);
+
+    --surface: #202020;
+    --surface-secondary: var(--color-chrome-dark);
+    --foreground: #f2f2f2;
+    --foreground-muted: rgba(242, 242, 242, 0.6);
+  }
+}
+
+body {
+  background: var(--surface);
+  color: var(--foreground);
+  font-family: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
