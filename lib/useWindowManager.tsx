@@ -64,12 +64,17 @@ type WindowManagerValue = {
   setFrame: (id: string, frame: Rect) => void;
   cycle: () => void;
   runningApps: AppId[];
+  /** Quick Look is modal over the whole shell, so it lives here, not in a window. */
+  quickLookSlug: string | null;
+  openQuickLook: (slug: string) => void;
+  closeQuickLook: () => void;
 };
 
 const WindowManagerContext = createContext<WindowManagerValue | null>(null);
 
 export function WindowManagerProvider({ children }: { children: React.ReactNode }) {
   const [windows, setWindows] = useState<WindowInstance[]>([]);
+  const [quickLookSlug, setQuickLookSlug] = useState<string | null>(null);
   const dockRects = useRef(new Map<string, DOMRect>());
   const counter = useRef(0);
   const cascade = useRef(0);
@@ -226,6 +231,9 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
     [windows],
   );
 
+  const openQuickLook = useCallback((slug: string) => setQuickLookSlug(slug), []);
+  const closeQuickLook = useCallback(() => setQuickLookSlug(null), []);
+
   const value = useMemo(
     () => ({
       windows,
@@ -240,6 +248,9 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
       setFrame,
       cycle,
       runningApps,
+      quickLookSlug,
+      openQuickLook,
+      closeQuickLook,
     }),
     [
       windows,
@@ -253,6 +264,9 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
       setFrame,
       cycle,
       runningApps,
+      quickLookSlug,
+      openQuickLook,
+      closeQuickLook,
     ],
   );
 

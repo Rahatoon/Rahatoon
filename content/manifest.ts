@@ -96,3 +96,9 @@ export function getAllSlugs(): string[] {
 export const FOLDER_ORDER: readonly Folder[] = FOLDERS;
 
 export { FOLDER_LABELS };
+
+/** content/about.mdx, compiled for the Notes app. */
+export function getAboutHtml(): string {
+  const raw = fs.readFileSync(path.join(process.cwd(), "content", "about.mdx"), "utf8");
+  return compileBody(matter(raw).content.trim());
+}

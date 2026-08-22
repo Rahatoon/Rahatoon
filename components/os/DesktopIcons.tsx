@@ -27,6 +27,7 @@ type Props = {
 
 export function DesktopIcons({ items, onOpen, onGetInfo, onQuickLook }: Props) {
   const surfaceRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
 
   const [positions, setPositions] = useState<Record<string, Point>>({});
@@ -77,7 +78,14 @@ export function DesktopIcons({ items, onOpen, onGetInfo, onQuickLook }: Props) {
 
   useEffect(() => {
     if (!menu) return;
-    const dismiss = () => setMenu(null);
+    // Next hydrates the whole document, so React's delegated listener sits on
+    // the same node as this one. stopPropagation inside the menu would not stop
+    // a sibling listener on that node, which unmounted the menu on pointerdown
+    // before the click could land. Test for containment instead.
+    const dismiss = (event: Event) => {
+      if (menuRef.current?.contains(event.target as Node)) return;
+      setMenu(null);
+    };
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("scroll", dismiss, true);
     return () => {
@@ -177,11 +185,17 @@ export function DesktopIcons({ items, onOpen, onGetInfo, onQuickLook }: Props) {
 
       {menu && (
         <div
+          ref={menuRef}
           role="menu"
           aria-label={`Actions for ${menu.item.title}`}
-          className="fixed z-50 min-w-[176px] rounded-lg border border-[var(--window-border)] p-1 shadow-[var(--window-shadow)] backdrop-blur-xl"
-          style={{ left: menu.at.x, top: menu.at.y, background: "var(--sidebar-tint)" }}
-          onPointerDown={(event) => event.stopPropagation()}
+          className="fixed z-50 w-[176px] rounded-lg border border-[var(--window-border)] p-1 shadow-[var(--window-shadow)] backdrop-blur-xl"
+          // Flip back from the right and bottom edges so the menu never opens
+          // off screen, which it did on the right hand icon column.
+          style={{
+            left: Math.min(menu.at.x, size ? size.width - 184 : menu.at.x),
+            top: Math.min(menu.at.y, size ? size.height - 120 : menu.at.y),
+            background: "var(--sidebar-tint)",
+          }}
         >
           {[
             { label: "Open", action: () => onOpen(menu.item) },

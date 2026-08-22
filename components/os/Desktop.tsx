@@ -11,17 +11,19 @@ import { useWindowManager, type AppId } from "@/lib/useWindowManager";
 
 type Props = {
   projects: OSProject[];
+  aboutHtml: string;
 };
 
 /** Dock ids that map onto a real window, and the window each one opens. */
 const DOCK_APPS: Partial<Record<DockAppId, { appId: AppId; title: string }>> = {
   finder: { appId: "finder", title: "Finder" },
+  "case-studies": { appId: "finder", title: "Case Studies" },
   notes: { appId: "notes", title: "Notes" },
   terminal: { appId: "terminal", title: "Terminal" },
 };
 
-export function Desktop({ projects }: Props) {
-  const { open, windows, focusedId, dockRects } = useWindowManager();
+export function Desktop({ projects, aboutHtml }: Props) {
+  const { open, windows, focusedId, dockRects, openQuickLook } = useWindowManager();
 
   const items: DesktopItem[] = useMemo(() => {
     const heroes: DesktopItem[] = projects
@@ -106,8 +108,15 @@ export function Desktop({ projects }: Props) {
 
       <main className="absolute inset-0 pt-6" aria-label="Desktop">
         <h1 className="sr-only">Rahatoon, portfolio of Raha Khodabakhshi</h1>
-        <DesktopIcons items={items} onOpen={openItem} onGetInfo={getInfo} />
-        <WindowManager projects={projects} />
+        <DesktopIcons
+          items={items}
+          onOpen={openItem}
+          onGetInfo={getInfo}
+          onQuickLook={(item) => {
+            if (item.kind === "project") openQuickLook(item.slug);
+          }}
+        />
+        <WindowManager projects={projects} aboutHtml={aboutHtml} />
       </main>
 
       <Dock
