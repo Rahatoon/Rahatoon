@@ -34,10 +34,16 @@ export function StatusBar() {
 
   return (
     <div
-      className="relative z-50 flex shrink-0 items-center justify-between px-6 text-foreground"
+      // The kit hangs the two sides off the bottom of the bar (3px of padding)
+      // rather than centring them, because the island is taller than the row.
+      className="relative z-50 flex shrink-0 items-end justify-between pb-[3px] pl-[10px] pr-[11px] text-foreground"
       style={{ height: "var(--ios-status-height)" }}
     >
-      <span className="w-16 text-sm font-semibold tabular-nums" suppressHydrationWarning>
+      <span
+        className="w-[54px] text-center font-semibold tabular-nums"
+        style={{ fontSize: "var(--ios-status-time)", lineHeight: "21px" }}
+        suppressHydrationWarning
+      >
         {now
           ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
           : ""}
@@ -53,10 +59,11 @@ export function StatusBar() {
         }}
       />
 
-      <span className="flex w-16 items-center justify-end gap-1.5">
-        <Signal size={14} />
-        <Wifi size={13} />
-        <Battery size={17} level={0.72} />
+      {/* Signal, Wifi, Battery: 18, 17 and 27px wide at an 8px gap in the kit. */}
+      <span className="flex w-[54px] items-center justify-end gap-2">
+        <Signal size={16} />
+        <Wifi size={15} />
+        <Battery size={26} level={0.72} />
       </span>
     </div>
   );

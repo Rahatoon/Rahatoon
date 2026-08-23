@@ -133,7 +133,14 @@ export function GetInfoSheet({
           onPointerDown={startDrag}
           className="flex shrink-0 cursor-grab touch-none justify-center py-2.5"
         >
-          <span aria-hidden className="h-1 w-9 rounded-full bg-foreground/30" />
+          <span
+            aria-hidden
+            className="rounded-full bg-foreground/30"
+            style={{
+              width: "var(--ios-sheet-handle-width)",
+              height: "var(--ios-sheet-handle-height)",
+            }}
+          />
           <span className="sr-only">Drag to resize the info sheet</span>
         </div>
 

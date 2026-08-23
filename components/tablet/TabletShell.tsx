@@ -292,7 +292,11 @@ function HomeIndicator({ onHome }: { onHome: () => void }) {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 flex h-6 items-end justify-center pb-1.5"
+      className="fixed inset-x-0 bottom-0 z-40 flex items-end justify-center"
+      style={{
+        height: "var(--ios-home-indicator-area)",
+        paddingBottom: "var(--ios-home-indicator-inset)",
+      }}
       onPointerDown={(event) => {
         startY.current = event.clientY;
       }}

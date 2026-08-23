@@ -58,14 +58,31 @@
   --traffic-inset: 20px;       /* traffic lights from the window's left edge */
   --window-radius: 10px;       /* Big Sur window corner */
 
-  --ios-status-height: 54px;   /* status bar on a Dynamic Island device */
-  --ios-island-width: 126px;
+  /* Measured off the iOS 16 UI Kit, by its own layer names:
+       StatusBar / Dynamic Island=True, Size=Default   393 x 59
+         its Dynamic Island child                      125 x 37
+         its time label                                16px semibold / 21
+       TopNavigation / iPhone 14 Pro / Type=Default    103 total, so 59 + 44
+       SearchField                                     343 x 36
+       HomeIndicator                                   390 x 34, bar 134 x 5
+                                                       sitting 8px off the foot
+       AnchoredSheet                                   rounded-[10px], with a
+                                                       36 x 5 handle 5px down */
+  --ios-status-height: 59px;   /* status bar on a Dynamic Island device */
+  --ios-island-width: 125px;
   --ios-island-height: 37px;
+  --ios-status-time: 16px;
   --ios-navbar-height: 44px;
   --ios-large-title: 34px;
+  /* The bar itself, and the region it sits in. The region is a swipe target,
+     so it is the 34px the kit draws rather than just the bar's 5px. */
   --ios-home-indicator-width: 134px;
   --ios-home-indicator-height: 5px;
-  --ios-sheet-radius: 12px;
+  --ios-home-indicator-area: 34px;
+  --ios-home-indicator-inset: 8px;
+  --ios-sheet-radius: 10px;
+  --ios-sheet-handle-width: 36px;
+  --ios-sheet-handle-height: 5px;
   --ios-search-height: 36px;
 
   /* iPadOS. The status bar is shorter than the phone's because there is no
@@ -77,10 +94,25 @@
      region ends here so an app's own bottom chrome is never covered. */
   --ipad-dock-reserve: 112px;
 
+  /* These four are measured off the Big Sur UI Kit rather than inferred.
+     Sources, by the kit's own layer names:
+       #05 Fields/#01 Search Fields/#01 Normal   160 x 26  (Active is 28)
+       #03 Path control/Path control             490 x 28
+       #01 Row Items/#01 Text/Normal             180 x 22
+       #03 Tools/Dock/Panel                      806 x 72, eight 50 x 59
+                                                 Programs from x=10 at a
+                                                 62px pitch, so 50px tiles
+                                                 with 12px gaps. */
   --toolbar-height: 52px;      /* macOS unified toolbar */
+  --toolbar-search-height: 26px; /* search field inside the toolbar */
+  --path-bar-height: 28px;     /* Finder path bar along the window's foot */
   --sidebar-width: 220px;      /* Finder sidebar at its default width */
-  --list-row-height: 24px;     /* Finder list row */
-  --dock-tile: 56px;           /* dock tile at rest */
+  --list-row-height: 22px;     /* Finder list and sidebar row */
+  /* Mirrored by BASE_SIZE in components/os/Dock.tsx, which needs it as a
+     number for the magnification maths. The browser metrics check reads the
+     rendered tile back out, so the two cannot drift apart unnoticed. */
+  --dock-tile: 50px;           /* dock tile at rest */
+  --dock-gap: 12px;
 }
 
 :root {

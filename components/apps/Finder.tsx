@@ -167,7 +167,10 @@ export function Finder({
           ))}
         </div>
 
-        <label className="ml-auto flex h-[22px] items-center gap-1.5 rounded-md border border-[var(--window-border)] bg-surface px-2">
+        <label
+          className="ml-auto flex items-center gap-1.5 rounded-md border border-[var(--window-border)] bg-surface px-2"
+          style={{ height: "var(--toolbar-search-height)" }}
+        >
           <SearchGlyph size={12} />
           <span className="sr-only">Search work</span>
           <input
@@ -259,8 +262,12 @@ export function Finder({
       </div>
 
       <div
-        className="flex h-6 shrink-0 items-center gap-1 border-t px-3 font-mono text-2xs text-foreground-muted"
-        style={{ borderColor: "var(--window-border)", background: "var(--titlebar)" }}
+        className="flex shrink-0 items-center gap-1 border-t px-3 font-mono text-2xs text-foreground-muted"
+        style={{
+          height: "var(--path-bar-height)",
+          borderColor: "var(--window-border)",
+          background: "var(--titlebar)",
+        }}
       >
         <span>Rahatoon</span>
         <span aria-hidden>›</span>
@@ -305,7 +312,8 @@ function SidebarItem({
         type="button"
         onClick={onClick}
         aria-current={active || undefined}
-        className={`flex h-6 w-full items-center gap-1.5 rounded px-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+        style={{ height: "var(--list-row-height)" }}
+        className={`flex w-full items-center gap-1.5 rounded px-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
           active ? "bg-accent text-[var(--accent-contrast)]" : "hover:bg-black/5 dark:hover:bg-white/10"
         }`}
       >
@@ -427,17 +435,18 @@ function ListView({
               if (event.key === "Enter") onOpen(project);
             }}
             aria-selected={selected === project.slug}
+            style={{ height: "var(--list-row-height)" }}
             className={`cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
               selected === project.slug
                 ? "bg-accent text-[var(--accent-contrast)]"
                 : "odd:bg-black/[0.025] hover:bg-black/5 dark:odd:bg-white/[0.03] dark:hover:bg-white/10"
             }`}
           >
-            <td className="truncate px-3 py-0.5">{project.title}</td>
-            <td className="px-3 py-0.5 tabular-nums">{formatYearRange(project)}</td>
-            <td className="truncate px-3 py-0.5">{FOLDER_LABELS[project.folder]}</td>
-            <td className="truncate px-3 py-0.5">{project.role}</td>
-            <td className="px-3 py-0.5">{formatStatus(project.status)}</td>
+            <td className="truncate px-3">{project.title}</td>
+            <td className="px-3 tabular-nums">{formatYearRange(project)}</td>
+            <td className="truncate px-3">{FOLDER_LABELS[project.folder]}</td>
+            <td className="truncate px-3">{project.role}</td>
+            <td className="px-3">{formatStatus(project.status)}</td>
           </tr>
         ))}
       </tbody>

@@ -24,8 +24,13 @@ import {
 import { SOCIAL_LINKS, CONTACT_EMAIL } from "@/content/links";
 import { dockMagnification } from "@/lib/physics";
 
-/** Dock tile at rest. macOS sits around this size at its default slider. */
-const BASE_SIZE = 56;
+/**
+ * Dock tile at rest, measured off the Big Sur UI Kit: `#03 Tools/Dock/Panel`
+ * is 806 x 72 holding eight 50 x 59 `Program` instances, the first at x=10 and
+ * each 62px apart, so 50px tiles separated by 12px. Mirrored by `--dock-tile`
+ * in globals.css, which cannot hold it as a number for the maths below.
+ */
+const BASE_SIZE = 50;
 const { maxScale, neighbours } = dockMagnification;
 
 export type DockAppId =
@@ -135,15 +140,15 @@ export function Dock({ runningApps = [], onOpenApp, registerRect }: Props) {
           pointerX.set(event.clientX);
         }}
         onPointerLeave={() => pointerX.set(Number.POSITIVE_INFINITY)}
-        className="pointer-events-auto flex items-end gap-1.5 rounded-2xl border border-[var(--window-border)] px-2 py-1.5 shadow-[var(--window-shadow)] backdrop-blur-2xl"
-        style={{ background: "var(--sidebar-tint)" }}
+        className="pointer-events-auto flex items-end rounded-2xl border border-[var(--window-border)] px-2.5 py-1.5 shadow-[var(--window-shadow)] backdrop-blur-2xl"
+        style={{ background: "var(--sidebar-tint)", gap: "var(--dock-gap)" }}
       >
         {ENTRIES.map((entry, index) =>
           entry.kind === "separator" ? (
             <div
               key={`sep-${index}`}
               aria-hidden
-              className="mx-1 h-9 w-px self-center bg-[var(--window-border)]"
+              className="h-14 w-px self-center bg-[var(--window-border)]"
             />
           ) : (
             <DockItem
@@ -198,7 +203,7 @@ function DockItem({
   const smoothScale = useSpring(scale, { stiffness: 520, damping: 34, mass: 0.32 });
   const size = useTransform(smoothScale, (s) => BASE_SIZE * s);
   // The glyph grows with its tile, as a real dock icon does.
-  const glyphSize = useTransform(smoothScale, (s) => 30 * s);
+  const glyphSize = useTransform(smoothScale, (s) => 27 * s);
 
   const { Glyph, label } = entry;
 

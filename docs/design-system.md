@@ -4,10 +4,14 @@ The interface follows the Big Sur and iOS 16 design language. Everything below
 is a real value in the code, in `app/globals.css` unless noted, so this page and
 the build cannot drift apart without one of them being wrong.
 
-The two Figma kits (Big Sur UI Kit, iOS 16 UI Kit) are the intended reference.
-They could not be read while this was built, so the values come from the
-documented system metrics instead. **The last section lists what to check
-against the kits**, ordered by how likely it is to be wrong.
+The two Figma kits (Big Sur UI Kit, iOS 16 UI Kit) are the reference, and every
+metric below has now been read out of them directly. Where a token was
+originally set from documented system metrics and the kit disagreed, the kit
+won. **The last section records what the kits said and what changed.**
+
+`scripts/check-metrics.mjs` measures the built site in a browser and asserts
+all of it, so this page and the build cannot drift apart without the check
+failing.
 
 ## What is matched, and what is original
 
@@ -35,24 +39,43 @@ equivalents are used instead.
 | `--traffic-inset` | 20px | Traffic lights from the window's left edge. |
 | `--window-radius` | 10px | Window corner. |
 | `--toolbar-height` | 52px | Unified toolbar, used by Finder. |
-| `--sidebar-width` | 220px | Finder sidebar. Rows are 13px on 24px. |
-| `--list-row-height` | 24px | Finder list row. Type is 13px, headers 11px. |
-| `--dock-tile` | 56px | Dock tile at rest. |
+| `--toolbar-search-height` | 26px | Search field inside the toolbar. Kit: `#05 Fields/#01 Search Fields/#01 Normal`, 160 x 26 (its Active variant is 28). |
+| `--path-bar-height` | 28px | Path bar along the window's foot. Kit: `#03 Path control/Path control`, 490 x 28. |
+| `--sidebar-width` | 220px | Finder sidebar. Rows are 13px on 22px. |
+| `--list-row-height` | 22px | Finder list and sidebar row. Kit: `#01 Row Items/#01 Text/Normal` and `#12 Folder/Normal`, both 180 x 22. Type is 13px, headers 11px. |
+| `--dock-tile` | 50px | Dock tile at rest. |
+| `--dock-gap` | 12px | Gap between dock tiles. |
 
-Traffic lights are 12px at a 20px pitch. Dock magnification is a cubic falloff
-across three neighbours either side, peaking at 1.6x (`lib/physics.ts`).
+Traffic lights are 12px at a 20px pitch, from `#00 Lights/Default/#01 Lights`
+(52 x 12: three 12px lights with two 8px gaps). The menu bar is
+`#03 Tools/Status Bar/#01 Status Bar` at 800 x 24, and the segmented control is
+`#01 UI Elements/#03 Segmented Control` at 22px tall with 20px inner buttons.
+
+The dock comes from `#03 Tools/Dock/Panel`: 806 x 72 holding eight 50 x 59
+`Program` instances, the first at x=10 and each 62px apart, so 50px tiles with
+12px gaps inside 10px of panel padding. `BASE_SIZE` in
+`components/os/Dock.tsx` mirrors `--dock-tile`, because the magnification maths
+needs it as a number; the metrics check reads the rendered tile back out, so the
+two cannot drift apart unnoticed. Magnification itself is a cubic falloff across
+three neighbours either side, peaking at 1.6x (`lib/physics.ts`), which is our
+own curve rather than anything the kit specifies.
 
 ## iOS metrics
 
+Every row here is from the iOS 16 kit, named by its own layers.
+
 | Token | Value | What it is |
 |---|---|---|
-| `--ios-status-height` | 54px | Status bar, Dynamic Island device. |
-| `--ios-island-width/height` | 126 x 37px | Dynamic Island cutout. |
-| `--ios-navbar-height` | 44px | Nav bar. Compact title 17px semibold. |
-| `--ios-large-title` | 34px | Large title, bold. |
-| `--ios-home-indicator-*` | 134 x 5px | Home indicator. |
-| `--ios-sheet-radius` | 12px | Bottom sheet top corners. |
-| `--ios-search-height` | 36px | Search field. |
+| `--ios-status-height` | 59px | Status bar. `StatusBar / Dynamic Island=True, Size=Default` is 393 x 59. (The non-island variant is 47.) |
+| `--ios-island-width/height` | 125 x 37px | Dynamic Island cutout, vertically centred in the bar so it starts 11px down. |
+| `--ios-status-time` | 16px | Clock, semibold on a 21px line, in a 54px box. |
+| `--ios-navbar-height` | 44px | Nav bar. `TopNavigation / iPhone 14 Pro / Default` is 103 tall, which is 59 + 44. Compact title 17px semibold. |
+| `--ios-large-title` | 34px | Large title, bold. The kit's `Type=Title` header block is 102px in total. |
+| `--ios-home-indicator-width/height` | 134 x 5px | The bar itself. |
+| `--ios-home-indicator-area` | 34px | The region it sits in, which is the swipe target. `HomeIndicator` is 390 x 34 with the bar 8px off the foot. |
+| `--ios-sheet-radius` | 10px | Bottom sheet top corners, from `AnchoredSheet`. |
+| `--ios-sheet-handle-*` | 36 x 5px | Sheet grab handle, 5px down from the sheet's top edge. |
+| `--ios-search-height` | 36px | Search field. `SearchField` is 343 x 36. |
 
 Grouped list colours: `--ios-grouped-bg` `#F2F2F7` light / `#000000` dark,
 `--ios-cell-bg` `#FFFFFF` / `#1C1C1E`, `--ios-separator` `rgba(60,60,67,0.29)` /
@@ -91,28 +114,44 @@ open menu trigger and the Quick Look button use.
 `--color-accent` back to `#007AFF` and `#0A84FF`. Nothing else needs touching,
 and the Lighthouse accessibility score will drop below 100.
 
-## Checking against the Figma kits
+## What the kits said
 
-Enable the Figma connector for the chat, not just the account: it currently
-reports as authenticated but switched off per conversation, which is why the
-file URLs could not be read. Then these are worth checking, most likely to be
-wrong first.
+Read from the Big Sur UI Kit (`fYkGX9GkpDSzhzcs0CbfLd`) and the iOS 16 UI Kit
+(`saGtp7WTlJXAa6CCJZDG9d`).
 
-1. **Dock tile size.** 56px on macOS, 60px on iPadOS. macOS varies with the
-   user's size slider, so the kit's value is whatever it was drawn at. For
-   macOS set `--dock-tile` and `BASE_SIZE` in `components/os/Dock.tsx`
-   together; for iPadOS set `--ipad-dock-tile`, and `--ipad-dock-reserve` with
-   it so an open app still clears the dock.
-2. **Toolbar height** with the search field inline. 52px here, which is the
-   unified toolbar figure; a kit drawn with a taller search row may differ.
-3. **iOS sheet corner.** 12px here. The documented value is 10px, but iOS 16
-   renders nearer 12. Worth taking whichever the kit uses.
-4. **Sidebar width.** 220px here, the Finder default. Kits sometimes draw 180.
-5. **iPad status bar.** 24px here. Confident, but a kit drawn for a Face ID
-   iPad may show more.
-6. **Traffic light pitch.** 20px here. Confident, but cheap to confirm.
-7. **Menu bar type size.** 13px here. Confident.
+Already correct, and left alone:
 
-Everything in the two metric tables above is measured in a browser by the
-checks that run against the built site, so a change to any token that breaks a
-documented value will be caught.
+| Value | Kit source |
+|---|---|
+| Menu bar 24px | `#03 Tools/Status Bar/#01 Status Bar`, 800 x 24 |
+| Segmented control 22px | `#01 UI Elements/#03 Segmented Control/1 buttons` |
+| Traffic lights 12px at a 20px pitch | `#00 Lights/Default/#01 Lights`, 52 x 12 |
+| Sidebar width 220px | matched, so no change |
+| iOS nav bar 44px | `TopNavigation / iPhone 14 Pro / Default`, 103 total |
+| iOS search field 36px | `SearchField`, 343 x 36 |
+| Island height 37px | `StatusBarDynamicIsland` |
+
+Corrected, kit value taken:
+
+| Was | Now | Kit source |
+|---|---|---|
+| Dock tile 56px, 6px gaps | 50px, 12px gaps | `#03 Tools/Dock/Panel`, 806 x 72 |
+| Search field 22px | 26px | `#05 Fields/#01 Search Fields/#01 Normal` |
+| Path bar 24px | 28px | `#03 Path control/Path control` |
+| List and sidebar rows 24px | 22px | `#01 Row Items/#01 Text/Normal` |
+| iOS status bar 54px | 59px | `StatusBar / Dynamic Island=True` |
+| Island width 126px | 125px | `StatusBarDynamicIsland` |
+| iOS sheet corner 12px | 10px | `AnchoredSheet`, `rounded-[10px]` |
+| Home indicator region 24px | 34px | `HomeIndicator`, 390 x 34 |
+
+The iOS sheet corner is the one worth calling out: 12px was a deliberate guess
+against a documented 10px, on the grounds that iOS 16 looks nearer 12. The kit
+draws 10, so 10 it is.
+
+One thing the kits could not settle: **iPadOS**. Neither file covers it, so
+`--ipad-status-height`, `--ipad-dock-tile`, `--ipad-dock-radius` and
+`--ipad-dock-reserve` are still from documented metrics rather than measured.
+
+`npx next start & node scripts/check-metrics.mjs http://localhost:3000` asserts
+all 26 numbers above against the built site. Set `CHROMIUM_PATH` if Playwright's
+own browser download is unavailable.
