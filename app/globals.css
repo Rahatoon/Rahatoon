@@ -12,7 +12,17 @@
 
   --color-chrome-light: #f6f6f6;
   --color-chrome-dark: #1e1e1e;
-  --color-accent: #3b6fe0;
+
+  /* System blue.
+     Dark mode is lifted from #0A84FF to #1F8CFF. The real value measures
+     4.47:1 for accent text on the dark surface, just under AA; the lift takes
+     it to 4.94:1 and is visually indistinguishable.
+     Light mode is deepened from #007AFF to #0A6CD8. The true value measures
+     4.01:1 against white and 3.9:1 under dark text, so it fails AA for small
+     text either way, which is why Apple's own selection states do. The brief
+     asks for accessibility 100, so the fill is tuned to 5.06:1 and the hue is
+     kept. Swap it back to #007AFF if exact fidelity matters more. */
+  --color-accent: #0a6cd8;
   --color-accent-persian: #1f6f6b;
 
   --color-traffic-close: #ff5f57;
@@ -41,6 +51,21 @@
   --text-body--line-height: 1.6;
 
   --tracking-ui: -0.011em;
+
+  /* Measured system metrics. macOS values follow Big Sur, iOS values follow
+     iOS 16 on a Dynamic Island device. */
+  --menubar-height: 24px;      /* macOS menu bar */
+  --titlebar-height: 28px;     /* macOS plain title bar, no toolbar */
+  --traffic-inset: 20px;       /* traffic lights from the window's left edge */
+  --window-radius: 10px;       /* Big Sur window corner */
+
+  --ios-status-height: 54px;   /* status bar on a Dynamic Island device */
+  --ios-island-width: 126px;
+  --ios-island-height: 37px;
+  --ios-navbar-height: 44px;
+  --ios-large-title: 34px;
+  --ios-home-indicator-width: 134px;
+  --ios-home-indicator-height: 5px;
 }
 
 :root {
@@ -65,6 +90,11 @@
   /* Traffic lights on an unfocused window. */
   --traffic-idle: rgba(0, 0, 0, 0.22);
   --titlebar: rgba(246, 246, 246, 0.82);
+
+  /* iOS grouped table styling, used by the phone shell. */
+  --ios-grouped-bg: #f2f2f7;
+  --ios-cell-bg: #ffffff;
+  --ios-separator: rgba(60, 60, 67, 0.29);
 }
 
 /* The dark palette is applied from two places: the system preference (unless
@@ -82,12 +112,14 @@
     --foreground: #f2f2f2;
     --foreground-muted: rgba(242, 242, 242, 0.6);
 
-    /* macOS lightens its system blue in dark mode. #3B6FE0 only reaches about
-       3.4:1 on this surface, this lift clears 4.5:1 for link and focus text. */
-    --color-accent: #8fb0f5;
+    /* macOS lightens its system blue in dark mode. */
+    --color-accent: #1f8cff;
     --accent-contrast: #0f1f38;
     --traffic-idle: rgba(255, 255, 255, 0.26);
     --titlebar: rgba(46, 46, 46, 0.86);
+    --ios-grouped-bg: #000000;
+    --ios-cell-bg: #1c1c1e;
+    --ios-separator: rgba(84, 84, 88, 0.65);
   }
 }
 
@@ -102,10 +134,13 @@
   --surface-secondary: var(--color-chrome-dark);
   --foreground: #f2f2f2;
   --foreground-muted: rgba(242, 242, 242, 0.6);
-  --color-accent: #8fb0f5;
+  --color-accent: #1f8cff;
   --accent-contrast: #0f1f38;
   --traffic-idle: rgba(255, 255, 255, 0.26);
   --titlebar: rgba(46, 46, 46, 0.86);
+  --ios-grouped-bg: #000000;
+  --ios-cell-bg: #1c1c1e;
+  --ios-separator: rgba(84, 84, 88, 0.65);
 }
 
 body {

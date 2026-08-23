@@ -298,7 +298,11 @@ function HomeIndicator({ onHome }: { onHome: () => void }) {
         type="button"
         onClick={onHome}
         aria-label="Return to home screen"
-        className="h-1 w-32 rounded-full bg-foreground/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        style={{
+          width: "var(--ios-home-indicator-width)",
+          height: "var(--ios-home-indicator-height)",
+        }}
+        className="rounded-full bg-foreground/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
       />
     </div>
   );

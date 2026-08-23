@@ -136,8 +136,9 @@ export function Window({ window: win, zIndex, focused, children }: Props) {
       aria-label={win.title}
       aria-modal={false}
       onPointerDown={() => focus(win.id)}
-      className="absolute flex flex-col overflow-hidden rounded-[10px] border"
+      className="absolute flex flex-col overflow-hidden border"
       style={{
+        borderRadius: "var(--window-radius)",
         left: win.frame.x,
         top: win.frame.y,
         width: win.frame.width,
@@ -168,8 +169,14 @@ export function Window({ window: win, zIndex, focused, children }: Props) {
       <div
         onPointerDown={startDrag}
         onDoubleClick={() => toggleZoom(win.id)}
-        className="flex h-9 shrink-0 cursor-default items-center gap-3 border-b px-3 backdrop-blur-xl"
-        style={{ borderColor: "var(--window-border)", background: "var(--titlebar)" }}
+        className="flex shrink-0 cursor-default items-center gap-3 border-b backdrop-blur-xl"
+        style={{
+          height: "var(--titlebar-height)",
+          paddingLeft: "var(--traffic-inset)",
+          paddingRight: "var(--traffic-inset)",
+          borderColor: "var(--window-border)",
+          background: "var(--titlebar)",
+        }}
       >
         <TrafficLights
           focused={focused}

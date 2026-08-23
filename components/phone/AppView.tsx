@@ -22,13 +22,14 @@ export function AppView({ title, onBack, children }: Props) {
   return (
     <div className="flex min-h-0 flex-1 flex-col" style={{ background: "var(--surface)" }}>
       <header
-        className="shrink-0 border-b px-4 pb-2 pt-1 backdrop-blur-xl transition-colors"
+        className="shrink-0 border-b px-4 pb-2 backdrop-blur-xl transition-colors"
         style={{
+          paddingTop: "var(--ios-status-height)",
           borderColor: collapsed ? "var(--window-border)" : "transparent",
           background: "var(--titlebar)",
         }}
       >
-        <div className="flex h-9 items-center gap-1">
+        <div className="flex items-center gap-1" style={{ height: "var(--ios-navbar-height)" }}>
           <button
             type="button"
             onClick={onBack}
@@ -42,7 +43,7 @@ export function AppView({ title, onBack, children }: Props) {
 
           {/* The compact title fades in only once the large one has scrolled away. */}
           <span
-            className={`min-w-0 flex-1 truncate text-center text-sm font-semibold transition-opacity duration-150 ${
+            className={`min-w-0 flex-1 truncate text-center text-[17px] font-semibold transition-opacity duration-150 ${
               collapsed ? "opacity-100" : "opacity-0"
             }`}
             aria-hidden={!collapsed}
@@ -53,14 +54,19 @@ export function AppView({ title, onBack, children }: Props) {
         </div>
 
         {!collapsed && (
-          <h1 className="truncate px-1 pb-1 text-2xl font-bold leading-tight">{title}</h1>
+          <h1
+            className="truncate px-1 pb-1 font-bold"
+            style={{ fontSize: "var(--ios-large-title)", lineHeight: 1.2 }}
+          >
+            {title}
+          </h1>
         )}
       </header>
 
       <div
         ref={scrollRef}
         onScroll={(event) => setCollapsed(event.currentTarget.scrollTop > 24)}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-9"
       >
         {children}
       </div>

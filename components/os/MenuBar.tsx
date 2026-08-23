@@ -158,8 +158,9 @@ export function MenuBar({ activeApp, commands }: Props) {
     // menuitems, which is a contract the markup would be breaking.
     <nav
       aria-label="Menu bar"
-      className="fixed inset-x-0 top-0 z-50 flex h-6 items-center justify-between px-2 text-xs text-foreground"
+      className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-2 text-sm text-foreground"
       style={{
+        height: "var(--menubar-height)",
         background: "var(--sidebar-tint)",
         backdropFilter: "var(--menubar-blur)",
         WebkitBackdropFilter: "var(--menubar-blur)",
@@ -184,7 +185,7 @@ export function MenuBar({ activeApp, commands }: Props) {
           type="button"
           onClick={toggle}
           aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} appearance`}
-          className="rounded p-0.5 hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent dark:hover:bg-white/15"
+          className="rounded p-0.5 text-sm hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent dark:hover:bg-white/15"
         >
           {theme === "dark" ? <Moon size={13} /> : <Sun size={13} />}
         </button>

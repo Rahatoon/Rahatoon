@@ -176,14 +176,26 @@ export function PhoneShell({ projects, aboutHtml }: Props) {
   };
 
   return (
-    <div ref={rootRef} className="fixed inset-0 flex flex-col overflow-hidden">
+    <div ref={rootRef} className="fixed inset-0 overflow-hidden">
       <Wallpaper />
-      <StatusBar />
 
-      <main className="relative flex min-h-0 flex-1 flex-col" aria-label="Home screen">
+      {/* The status bar floats over whatever is on screen, as it does on iOS.
+          An open app runs underneath it rather than starting below it. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-50">
+        <div className="pointer-events-auto">
+          <StatusBar />
+        </div>
+      </div>
+
+      <main className="absolute inset-0 flex flex-col" aria-label="Home screen">
         <h1 className="sr-only">Rahatoon, portfolio of Raha Khodabakhshi</h1>
 
-        <HomeScreen pages={pages} dock={dock} onLaunch={launch} />
+        <div
+          className="flex min-h-0 flex-1 flex-col"
+          style={{ paddingTop: "var(--ios-status-height)", paddingBottom: 24 }}
+        >
+          <HomeScreen pages={pages} dock={dock} onLaunch={launch} />
+        </div>
 
         <AnimatePresence>
           {app && (
@@ -229,7 +241,9 @@ export function PhoneShell({ projects, aboutHtml }: Props) {
         </AnimatePresence>
       </main>
 
-      <HomeIndicator onHome={goHome} active={Boolean(app)} />
+      <div className="absolute inset-x-0 bottom-0 z-50">
+        <HomeIndicator onHome={goHome} active={Boolean(app)} />
+      </div>
 
       <AnimatePresence>
         {timeMachineProject && (
@@ -245,7 +259,7 @@ function HomeIndicator({ onHome, active }: { onHome: () => void; active: boolean
 
   return (
     <div
-      className="relative z-50 flex h-6 shrink-0 items-center justify-center"
+      className="relative flex h-6 items-center justify-center"
       onPointerDown={(event) => {
         startY.current = event.clientY;
       }}
@@ -259,7 +273,11 @@ function HomeIndicator({ onHome, active }: { onHome: () => void; active: boolean
         onClick={() => active && onHome()}
         aria-label="Return to home screen"
         disabled={!active}
-        className="h-1 w-32 rounded-full bg-foreground/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:opacity-40"
+        style={{
+          width: "var(--ios-home-indicator-width)",
+          height: "var(--ios-home-indicator-height)",
+        }}
+        className="rounded-full bg-foreground/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:opacity-40"
       />
     </div>
   );

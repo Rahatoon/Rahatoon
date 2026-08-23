@@ -95,7 +95,7 @@ export function Menu({
         onClick={() => (open ? onClose() : onOpen())}
         // Once a menu is open, macOS switches menus on hover alone.
         onPointerEnter={() => barActive && !open && onOpen()}
-        className={`flex h-6 items-center gap-1 rounded px-2 text-xs whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+        className={`flex h-6 items-center gap-1 rounded px-2 text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
           bold ? "font-semibold" : ""
         } ${open ? "bg-accent text-[var(--accent-contrast)]" : "hover:bg-black/10 dark:hover:bg-white/15"}`}
       >
@@ -130,7 +130,7 @@ export function Menu({
 
 function MenuRow({ item, onClose }: { item: Extract<MenuItem, { kind: "item" }>; onClose: () => void }) {
   const className =
-    "flex w-full items-center justify-between gap-6 rounded px-2 py-1 text-left text-xs focus-visible:outline-none " +
+    "flex w-full items-center justify-between gap-6 rounded px-2 py-1 text-left text-sm focus-visible:outline-none " +
     (item.disabled
       ? "cursor-default text-foreground-muted opacity-50"
       : "hover:bg-accent hover:text-[var(--accent-contrast)] focus-visible:bg-accent focus-visible:text-[var(--accent-contrast)]");

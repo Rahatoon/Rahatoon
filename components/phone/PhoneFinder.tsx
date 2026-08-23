@@ -49,9 +49,10 @@ export function PhoneFinder({ projects, initialFolder, onOpen }: Props) {
   }, [filtered, initialFolder]);
 
   return (
-    <div className="pb-10">
+    <div className="pb-10" style={{ background: "var(--ios-grouped-bg)" }}>
       <div className="px-4 pb-3 pt-1">
-        <label className="flex items-center gap-2 rounded-xl border border-[var(--window-border)] bg-surface-secondary px-3 py-2.5">
+        <label className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-[17px]"
+          style={{ background: "var(--ios-cell-bg)" }}>
           <SearchGlyph size={15} />
           <span className="sr-only">Search work</span>
           <input
@@ -71,12 +72,18 @@ export function PhoneFinder({ projects, initialFolder, onOpen }: Props) {
 
       {groups.map((group) => (
         <section key={group.folder}>
-          <h2 className="bg-surface-secondary px-5 py-1.5 text-2xs font-semibold uppercase tracking-widest text-foreground-muted">
+          <h2 className="px-5 py-1.5 text-[13px] font-normal uppercase tracking-wide text-foreground-muted">
             {FOLDER_LABELS[group.folder]}
           </h2>
           <ul>
             {group.items.map((project) => (
-              <li key={project.slug} className="border-b border-[var(--window-border)] last:border-b-0">
+              <li
+                key={project.slug}
+                // iOS insets the separator so it starts at the label, not the
+                // screen edge, and drops it entirely on the last row.
+                className="relative after:absolute after:bottom-0 after:left-5 after:right-0 after:h-px after:bg-[var(--ios-separator)] last:after:hidden"
+                style={{ background: "var(--ios-cell-bg)" }}
+              >
                 <button
                   type="button"
                   onClick={() => onOpen(project)}

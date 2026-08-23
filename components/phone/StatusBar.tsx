@@ -33,7 +33,10 @@ export function StatusBar() {
   }, []);
 
   return (
-    <div className="relative z-50 flex h-12 shrink-0 items-center justify-between px-6 text-foreground">
+    <div
+      className="relative z-50 flex shrink-0 items-center justify-between px-6 text-foreground"
+      style={{ height: "var(--ios-status-height)" }}
+    >
       <span className="w-16 text-sm font-semibold tabular-nums" suppressHydrationWarning>
         {now
           ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
@@ -43,7 +46,11 @@ export function StatusBar() {
       {/* Dynamic island: a pill cutout, drawn rather than an Apple asset. */}
       <span
         aria-hidden
-        className="absolute left-1/2 top-2 h-[26px] w-[92px] -translate-x-1/2 rounded-full bg-black"
+        className="absolute left-1/2 top-[11px] -translate-x-1/2 rounded-full bg-black"
+        style={{
+          width: "var(--ios-island-width)",
+          height: "var(--ios-island-height)",
+        }}
       />
 
       <span className="flex w-16 items-center justify-end gap-1.5">
