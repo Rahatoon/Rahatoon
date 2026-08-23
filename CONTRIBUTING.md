@@ -76,6 +76,32 @@ worth seeing.
 - `content/links.ts` holds the social links. Each entry declares the host its
   icon promises, and the build fails if a link ever points somewhere else.
 
+## The placeholder content, and replacing it
+
+**Every project's copy is currently lorem ipsum, and every image is a generated
+placeholder plate.** None of it is real. It is there so the interface can be
+reviewed end to end before the writing is done, and it is meant to be thrown
+away, not edited around.
+
+To replace a project, open its `.mdx` and rewrite it. The frontmatter fields
+and headings are already the right ones, so it is a matter of replacing the
+lorem with the truth. Alt text currently reads "Placeholder image for X", which
+is the fastest thing to grep for when auditing what is still fake:
+
+```
+grep -rn "Placeholder image" content/projects
+grep -rln "Lorem ipsum" content
+```
+
+`content/about.mdx` and `content/cv.json` are lorem too, including the email
+and the social handles in the CV. `content/links.ts` still carries its own TODO
+for the real handles.
+
+`node scripts/generate-placeholders.mjs` redraws the plates in
+`public/projects` from the covers and galleries named in the frontmatter. Once
+real photography exists, drop it in at those same paths and delete the script
+along with any plate it wrote. Nothing in the build depends on it.
+
 ## Regenerating the wallpaper
 
 `node scripts/generate-wallpaper.mjs` rebuilds both wallpapers from the

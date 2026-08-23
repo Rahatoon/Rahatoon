@@ -3,30 +3,49 @@
   "portfolioName": "Rahatoon",
   "headline": "Communication and Multimedia Design student, immersive installation and creative technology",
   "location": "Amsterdam, Netherlands",
-  "email": "TODO@example.com",
+  "email": "placeholder@example.com",
   "links": [
-    { "label": "Portfolio", "url": "https://TODO.example.com" },
-    { "label": "Instagram", "url": "https://instagram.com/TODO" },
-    { "label": "LinkedIn", "url": "https://linkedin.com/in/TODO" },
-    { "label": "GitHub", "url": "https://github.com/TODO" }
+    {
+      "label": "Portfolio",
+      "url": "https://example.com/rahatoon"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://instagram.com/placeholder"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://linkedin.com/in/placeholder"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/placeholder"
+    }
   ],
-  "summary": "TODO: two or three sentences summarising practice across immersive installation, creative technology, brand identity and conceptual fashion.",
+  "summary": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
   "education": [
     {
       "institution": "Hogeschool van Amsterdam",
       "program": "Communication and Multimedia Design",
-      "start": "TODO",
-      "end": "TODO, expected",
+      "start": "2022",
+      "end": "2026, expected",
       "note": "Fourth year"
     }
   ],
   "experience": [
     {
-      "role": "TODO: role title",
-      "organisation": "TODO: organisation",
-      "start": "TODO",
-      "end": "TODO",
-      "summary": "TODO: one line on responsibilities and outcomes."
+      "role": "Lorem Ipsum Designer",
+      "organisation": "Dolor Sit Amet Studio",
+      "start": "2024",
+      "end": "2025",
+      "summary": "Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+    },
+    {
+      "role": "Consectetur Adipiscing Intern",
+      "organisation": "Eiusmod Tempor B.V.",
+      "start": "2023",
+      "end": "2024",
+      "summary": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip."
     }
   ],
   "skills": {
@@ -38,7 +57,11 @@
       "Adobe Creative Suite",
       "WordPress"
     ],
-    "languages": ["TODO: spoken languages"]
+    "languages": [
+      "Lorem (native)",
+      "Ipsum (fluent)",
+      "Dolor (basic)"
+    ]
   },
   "awards": [
     {

@@ -227,7 +227,13 @@ export function PhoneShell({ projects, aboutHtml }: Props) {
               }
               transition={reduceMotion ? { duration: 0.12 } : iosSpringboardTransition}
             >
-              <AppView title={app.title} onBack={goHome}>
+              <AppView
+                title={app.title}
+                onBack={goHome}
+                scrollBackground={
+                  app.appId === "finder" ? "var(--ios-grouped-bg)" : "var(--surface)"
+                }
+              >
                 {renderApp(app)}
               </AppView>
             </motion.div>

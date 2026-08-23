@@ -7,6 +7,8 @@ type Props = {
   title: string;
   onBack: () => void;
   children: React.ReactNode;
+  /** Background for the scrolling region. Finder's grouped list is not the plain surface. */
+  scrollBackground?: string;
 };
 
 /**
@@ -15,7 +17,12 @@ type Props = {
  * pattern, and the reason the phone shell drops window management entirely:
  * once you are inside, this is a normal scrolling document.
  */
-export function AppView({ title, onBack, children }: Props) {
+export function AppView({
+  title,
+  onBack,
+  children,
+  scrollBackground = "var(--surface)",
+}: Props) {
   const [collapsed, setCollapsed] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -66,7 +73,11 @@ export function AppView({ title, onBack, children }: Props) {
       <div
         ref={scrollRef}
         onScroll={(event) => setCollapsed(event.currentTarget.scrollTop > 24)}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-9"
+        // The background sits on the scroller, not on the app inside it, so a
+        // short list still paints to the foot of the screen and the bottom
+        // padding that clears the home indicator is the same colour.
+        style={{ background: scrollBackground, paddingBottom: "calc(var(--ios-home-indicator-area) + 8px)" }}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
         {children}
       </div>

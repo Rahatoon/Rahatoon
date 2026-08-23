@@ -49,7 +49,11 @@ export function PhoneFinder({ projects, initialFolder, onOpen }: Props) {
   }, [filtered, initialFolder]);
 
   return (
-    <div className="pb-10" style={{ background: "var(--ios-grouped-bg)" }}>
+    // min-h-full so the grouped background runs to the foot of the scroll
+    // area. Without it a short list leaves the surface colour showing below.
+    // The grouped background is painted by the scrolling region in AppView, so
+    // it reaches the foot of the screen even when the list is short.
+    <div>
       <div className="px-4 pb-3 pt-1">
         <label className="flex items-center gap-2 rounded-[10px] px-3 text-[17px]"
           style={{ height: "var(--ios-search-height)", background: "var(--ios-cell-bg)" }}>

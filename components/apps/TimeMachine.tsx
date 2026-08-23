@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import type { OSProject } from "@/lib/osData";
@@ -138,11 +139,7 @@ export function TimeMachine({
                   }
                   style={{ zIndex: 100 - Math.abs(offset), transformStyle: "preserve-3d" }}
                 >
-                  <div className="flex aspect-[16/9] items-center justify-center border-b border-dashed border-white/15 bg-white/[0.04]">
-                    <span className="px-8 text-center font-mono text-2xs text-white/45">
-                      {iteration.image ?? "No image recorded for this iteration yet."}
-                    </span>
-                  </div>
+                  <IterationPlate image={iteration.image} label={iteration.label} />
 
                   <div className="p-5">
                     <div className="flex items-center gap-2">
@@ -210,5 +207,38 @@ export function TimeMachine({
         </>
       )}
     </motion.div>
+  );
+}
+
+/**
+ * An iteration's photograph, or a labelled placeholder when there is none. The
+ * file may be missing even when the frontmatter names one, and this runs on the
+ * client where the filesystem cannot be checked, so a failed load falls back
+ * rather than leaving a broken image in the stack.
+ */
+function IterationPlate({ image, label }: { image?: string; label: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!image || failed) {
+    return (
+      <div className="flex aspect-[16/9] items-center justify-center border-b border-dashed border-white/15 bg-white/[0.04]">
+        <span className="px-8 text-center font-mono text-2xs text-white/45">
+          No image recorded for this iteration yet.
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-white/10">
+      <Image
+        src={image}
+        alt={`Iteration ${label}`}
+        onError={() => setFailed(true)}
+        fill
+        sizes="(max-width: 768px) 100vw, 560px"
+        className="object-cover"
+      />
+    </div>
   );
 }

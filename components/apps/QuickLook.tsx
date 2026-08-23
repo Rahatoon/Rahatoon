@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import type { OSProject } from "@/lib/osData";
 import { formatYearRange } from "@/lib/projectFacts";
+import { CoverPreview } from "@/components/media/CoverPreview";
 
 /**
  * Quick Look: a modal preview over the whole shell, dismissed with escape or a
@@ -62,11 +63,10 @@ export function QuickLook({
         exit={{ scale: 0.96, opacity: 0, transition: { duration: 0.12 } }}
         transition={reduceMotion ? { duration: 0.12 } : { type: "spring", stiffness: 380, damping: 30 }}
       >
-        <div className="flex aspect-video w-full items-center justify-center border-b border-dashed border-[var(--window-border)] bg-surface-secondary">
-          <span className="px-8 text-center font-mono text-2xs text-foreground-muted">
-            {project.cover.alt}
-          </span>
-        </div>
+        <CoverPreview
+          project={project}
+          className="aspect-video w-full border-b border-[var(--window-border)]"
+        />
 
         <div className="flex items-center gap-4 px-5 py-3">
           <div className="min-w-0">

@@ -7,6 +7,7 @@ import {
   Search as SearchGlyph,
 } from "@/components/icons/Glyphs";
 import { FOLDER_LABELS, type Folder } from "@/lib/schema";
+import { CoverPreview } from "@/components/media/CoverPreview";
 import { FOLDER_ORDER, type OSProject } from "@/lib/osData";
 import { formatYearRange, formatStatus } from "@/lib/projectFacts";
 
@@ -471,11 +472,10 @@ function GalleryView({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-5">
-        <div className="flex aspect-video w-full max-w-[460px] items-center justify-center rounded-lg border border-dashed border-[var(--window-border)] bg-surface-secondary">
-          <span className="px-4 text-center font-mono text-2xs text-foreground-muted">
-            {current.cover.alt}
-          </span>
-        </div>
+        <CoverPreview
+          project={current}
+          className="aspect-video w-full max-w-[460px] rounded-lg border border-[var(--window-border)]"
+        />
         <div className="text-center">
           <button
             type="button"
