@@ -23,7 +23,6 @@
      asks for accessibility 100, so the fill is tuned to 5.06:1 and the hue is
      kept. Swap it back to #007AFF if exact fidelity matters more. */
   --color-accent: #0a6cd8;
-  --color-accent-persian: #1f6f6b;
 
   --color-traffic-close: #ff5f57;
   --color-traffic-close-ring: #e0443e;

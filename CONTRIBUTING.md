@@ -74,9 +74,9 @@ worth seeing.
 
 ## Regenerating the wallpaper
 
-`node scripts/generate-wallpaper.mjs` rebuilds both girih wallpapers from the
-geometry in that script. It takes a few minutes and only needs running if the
-pattern or palette changes.
+`node scripts/generate-wallpaper.mjs` rebuilds both wallpapers from the
+gradients in that script. It takes a few seconds and only needs running if the
+palette changes.
 
 ## Checks
 

@@ -9,16 +9,16 @@ const PROMPT = "raha@rahatoon";
 
 type Line = { kind: "input" | "output"; text: string };
 
-const ROSETTE = [
-  "        \\   |   /        ",
-  "     .   \\  |  /   .     ",
-  "  '-.  \\  \\ | /  /  .-'  ",
-  "    '-. \\  \\|/  / .-'    ",
-  "-------- >-<-< --------  ",
-  "    .-' /  /|\\  \\ '-.    ",
-  "  .-'  /  / | \\  \\  '-.  ",
-  "     '   /  |  \\   '     ",
-  "        /   |   \\        ",
+/** A small window, matching the menu bar mark. */
+const NEOFETCH_ART = [
+  "   +--------------------+   ",
+  "   |  o  o  o           |   ",
+  "   +--------------------+   ",
+  "   |                    |   ",
+  "   |     R A H A        |   ",
+  "   |     T O O N        |   ",
+  "   |                    |   ",
+  "   +--------------------+   ",
 ];
 
 type Props = {
@@ -130,11 +130,10 @@ export function Terminal({ projects, onOpen }: Props) {
           `Folders: ${FOLDER_ORDER.length}`,
           `Hero projects: ${projects.filter((p) => p.isHero).length}`,
           `Exhibited: ${projects.filter((p) => p.status === "exhibited").length}`,
-          "Influences: Persian geometry, Sufi thought",
         ];
-        const rows = Math.max(ROSETTE.length, stats.length);
+        const rows = Math.max(NEOFETCH_ART.length, stats.length);
         for (let i = 0; i < rows; i++) {
-          out.push(`${(ROSETTE[i] ?? "").padEnd(26)}${stats[i] ?? ""}`);
+          out.push(`${(NEOFETCH_ART[i] ?? "").padEnd(30)}${stats[i] ?? ""}`);
         }
         break;
       }

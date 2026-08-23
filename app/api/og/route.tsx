@@ -8,15 +8,9 @@ export const runtime = "nodejs";
 
 const SIZE = { width: 1200, height: 630 };
 
-/** The same eight point rosette as the menu bar mark, as an SVG path. */
-function rosettePath(cx: number, cy: number, outer: number, inner: number): string {
-  const points = Array.from({ length: 16 }, (_, k) => {
-    const angle = -Math.PI / 2 + (k * Math.PI) / 8;
-    const r = k % 2 === 0 ? outer : inner;
-    return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
-  });
-  return `M ${points.join(" L ")} Z`;
-}
+/** The window mark, matching the menu bar and the favicon. */
+const MARK_PATH =
+  "M6.6 3h10.8a3.6 3.6 0 0 1 3.6 3.6v10.8a3.6 3.6 0 0 1-3.6 3.6H6.6a3.6 3.6 0 0 1-3.6-3.6V6.6A3.6 3.6 0 0 1 6.6 3ZM7 8.6h10a1.4 1.4 0 0 1 1.4 1.4v6.6a1.4 1.4 0 0 1-1.4 1.4H7a1.4 1.4 0 0 1-1.4-1.4V10A1.4 1.4 0 0 1 7 8.6Z";
 
 export function GET(request: Request) {
   const slug = new URL(request.url).searchParams.get("slug");
@@ -40,36 +34,40 @@ export function GET(request: Request) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "linear-gradient(135deg, #0d3b39 0%, #123048 52%, #171a3d 100%)",
+          background: "linear-gradient(135deg, #0a0f26 0%, #132048 50%, #221a44 100%)",
           color: "#f2f6f5",
           fontFamily: "sans-serif",
         }}
       >
-        {/* Girih rosettes, echoing the wallpaper. */}
-        <svg
-          width={SIZE.width}
-          height={SIZE.height}
-          viewBox={`0 0 ${SIZE.width} ${SIZE.height}`}
-          style={{ position: "absolute", top: 0, left: 0 }}
-        >
-          {[
-            [1050, 120, 190],
-            [1160, 470, 150],
-            [880, 560, 120],
-          ].map(([cx, cy, r], index) => (
-            <path
-              key={index}
-              d={rosettePath(cx as number, cy as number, r as number, (r as number) * 0.52)}
-              fill="none"
-              stroke="rgba(226,245,242,0.14)"
-              strokeWidth="2"
-            />
-          ))}
-        </svg>
+        {/* Soft blooms, echoing the wallpaper. */}
+        <div
+          style={{
+            position: "absolute",
+            top: -160,
+            right: -140,
+            width: 720,
+            height: 720,
+            borderRadius: 9999,
+            background:
+              "radial-gradient(circle, rgba(122,69,200,0.45) 0%, rgba(122,69,200,0) 68%)",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            bottom: -220,
+            left: -120,
+            width: 760,
+            height: 760,
+            borderRadius: 9999,
+            background:
+              "radial-gradient(circle, rgba(47,111,208,0.42) 0%, rgba(47,111,208,0) 68%)",
+          }}
+        />
 
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <svg width="34" height="34" viewBox="0 0 24 24">
-            <path d={rosettePath(12, 12, 11, 4.9)} fill="#7fd6c4" />
+            <path fillRule="evenodd" clipRule="evenodd" d={MARK_PATH} fill="#8fbcff" />
           </svg>
           <span
             style={{
@@ -89,7 +87,7 @@ export function GET(request: Request) {
               fontSize: 22,
               letterSpacing: 3,
               textTransform: "uppercase",
-              color: "#7fd6c4",
+              color: "#8fbcff",
               marginBottom: 18,
             }}
           >

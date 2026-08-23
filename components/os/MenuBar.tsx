@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Menu, type MenuItem } from "./Menu";
 import { Clock } from "./Clock";
-import { Battery, Moon, Rosette, Sun, Wifi } from "@/components/icons/Glyphs";
+import { Battery, Mark, Moon, Sun, Wifi } from "@/components/icons/Glyphs";
 import { useTheme } from "@/lib/useTheme";
 import { CONTACT_EMAIL } from "@/content/links";
 
@@ -22,7 +22,7 @@ export type MenuCommands = {
 };
 
 type Props = {
-  /** Name of the frontmost app, shown in semibold next to the rosette. */
+  /** Name of the frontmost app, shown in semibold next to the mark. */
   activeApp: string;
   commands: MenuCommands;
 };
@@ -41,7 +41,7 @@ export function MenuBar({ activeApp, commands }: Props) {
 
   // Items are greyed out when they do not apply to what is currently open,
   // rather than hidden, so the menus stay honest about the shell's state.
-  const rosetteItems: MenuItem[] = [
+  const markItems: MenuItem[] = [
     { kind: "item", label: "About This Portfolio", onSelect: commands.openAbout },
     { kind: "separator" },
     { kind: "item", label: "Download CV", href: "/cv" },
@@ -167,8 +167,8 @@ export function MenuBar({ activeApp, commands }: Props) {
       }}
     >
       <div className="flex items-center gap-0.5">
-        <Menu label="Rahatoon" items={rosetteItems} {...menuProps("rosette")}>
-          <Rosette size={14} />
+        <Menu label="Rahatoon" items={markItems} {...menuProps("mark")}>
+          <Mark size={14} />
         </Menu>
         <Menu label={activeApp} items={appItems} bold {...menuProps("app")}>
           {activeApp}

@@ -3,17 +3,13 @@
 import { CONTACT_EMAIL, SOCIAL_LINKS } from "@/content/links";
 
 /**
- * Notes, the README of the portfolio. Uses the Persian accent, which is the
- * only place besides the wallpaper the spec allows it.
+ * Notes, the README of the portfolio.
  */
 export function Notes({ aboutHtml }: { aboutHtml: string }) {
   return (
     <div className="mx-auto max-w-[560px] px-7 py-7 text-foreground">
       <header className="mb-5 border-b border-[var(--window-border)] pb-4">
-        <p
-          className="font-mono text-2xs uppercase tracking-widest"
-          style={{ color: "var(--color-accent-persian)" }}
-        >
+        <p className="font-mono text-2xs uppercase tracking-widest text-accent">
           README
         </p>
         <h1 className="mt-1 font-display text-3xl">Rahatoon</h1>

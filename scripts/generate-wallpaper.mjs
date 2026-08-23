@@ -1,20 +1,16 @@
 /**
- * Generates the Rahatoon wallpaper: an original girih construction.
+ * Generates the Rahatoon wallpapers.
  *
- * The geometry is real, not decorative texture. Twelve-point star rosettes
- * (shamsa) sit on a triangular lattice. Twelve-fold symmetry is one of the few
- * that tiles the plane periodically, which is exactly why it recurs so often in
- * Persian architecture, and it means the pattern repeats without seams or the
- * mesh artefacts a forced ten-fold lattice produces.
+ * These follow the Big Sur and iOS 16 wallpaper language: a deep diagonal
+ * ground with a few soft, wide colour blooms drifting across it and a gentle
+ * vignette holding the edges. No pattern, no geometry, nothing to read into.
+ * It is a backdrop, and it stays out of the way of the chrome in front of it.
  *
- * Each rosette is the star polygon {12/5}, so its inner radius is derived from
- * the construction rather than eyeballed. Adjacent rosettes meet tip to tip
- * along the six lattice directions. The remaining six tips of every star point
- * into the triangular interstices, where a hexagonal knot closes the strapwork,
- * which is how the historical patterns resolve those gaps.
+ * The artwork is original. Nothing here is traced from or derived from an
+ * Apple wallpaper, only the general treatment.
  *
- * At a glance it reads as a dark desktop wallpaper. Up close it resolves into
- * Islamic geometric construction.
+ * Everything is plain gradients with no SVG filters, which keeps the raster
+ * step fast: the previous geometric build took minutes, this takes seconds.
  *
  * Run: node scripts/generate-wallpaper.mjs
  */
@@ -27,152 +23,66 @@ const OUT_DIR = path.join(process.cwd(), "public", "wallpaper");
 const WIDTH = 2560;
 const HEIGHT = 1600;
 
-/** Rosette tip radius, in px. */
-const R = 132;
-/** Tip-to-tip spacing along the six lattice directions. */
-const D = 2 * R;
-
 /**
- * Star polygon {12/5}: the inner radius follows from the construction, giving
- * the sharp twelve-point star of Persian tilework rather than an arbitrary one.
+ * Each bloom is a wide radial wash. Positions are fractions of the canvas so
+ * the composition holds at any aspect ratio once the image is cover-fitted.
  */
-const POINTS = 12;
-const SKIP = 5;
-const INNER_RATIO =
-  Math.cos((SKIP * Math.PI) / POINTS) / Math.cos(((SKIP - 1) * Math.PI) / POINTS);
-
 const THEMES = {
   dark: {
-    name: "girih-dark",
-    from: "#0d3b39",
-    via: "#123048",
-    to: "#171a3d",
-    bloom: "rgba(120, 220, 210, 0.17)",
-    strap: "rgba(228, 246, 243, 0.10)",
-    strapFine: "rgba(228, 246, 243, 0.055)",
-    core: "rgba(228, 246, 243, 0.05)",
+    name: "surface-dark",
+    ground: ["#0a0f26", "#132048", "#221a44"],
+    blooms: [
+      { cx: 0.26, cy: 0.18, r: 0.72, colour: "#2f6fd0", alpha: 0.5 },
+      { cx: 0.78, cy: 0.32, r: 0.6, colour: "#7a45c8", alpha: 0.38 },
+      { cx: 0.6, cy: 0.86, r: 0.66, colour: "#1d7fa8", alpha: 0.32 },
+      { cx: 0.1, cy: 0.75, r: 0.45, colour: "#3b2a6b", alpha: 0.4 },
+    ],
+    vignette: "rgba(0,0,0,0.34)",
   },
   light: {
-    name: "girih-light",
-    // Deeper and more saturated than a plain off-white: at very low contrast a
-    // pale ground leaves the geometry invisible and the desktop reads as flat
-    // grey, and it gives icon labels nothing to sit against.
-    from: "#bcd2ce",
-    via: "#a9c2d3",
-    to: "#a7abd0",
-    bloom: "rgba(255, 255, 255, 0.34)",
-    strap: "rgba(18, 48, 60, 0.14)",
-    strapFine: "rgba(18, 48, 60, 0.085)",
-    core: "rgba(18, 48, 60, 0.07)",
+    name: "surface-light",
+    ground: ["#dce8fa", "#c3d5f2", "#cdc9ee"],
+    blooms: [
+      { cx: 0.24, cy: 0.16, r: 0.7, colour: "#ffffff", alpha: 0.72 },
+      { cx: 0.8, cy: 0.3, r: 0.58, colour: "#b9c9f4", alpha: 0.55 },
+      { cx: 0.62, cy: 0.88, r: 0.64, colour: "#a9d2ea", alpha: 0.45 },
+      { cx: 0.08, cy: 0.78, r: 0.44, colour: "#d8c6ee", alpha: 0.5 },
+    ],
+    vignette: "rgba(38,48,86,0.16)",
   },
 };
 
-const pt = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
-
-function polygonPath(vertices) {
-  return `M ${vertices.map(([x, y]) => pt(x, y)).join(" L ")} Z`;
-}
-
-function regularPolygon(cx, cy, radius, sides, rotation = 0) {
-  const out = [];
-  for (let k = 0; k < sides; k++) {
-    const a = rotation + (k * 2 * Math.PI) / sides;
-    out.push([cx + radius * Math.cos(a), cy + radius * Math.sin(a)]);
-  }
-  return out;
-}
-
-/** Twelve-point star: 24 vertices alternating between tip and valley radius. */
-function starVertices(cx, cy, radius) {
-  const inner = radius * INNER_RATIO;
-  const step = Math.PI / POINTS;
-  const out = [];
-  for (let k = 0; k < POINTS * 2; k++) {
-    const a = -Math.PI / 2 + k * step;
-    const rad = k % 2 === 0 ? radius : inner;
-    out.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a)]);
-  }
-  return out;
-}
-
-/** Triangular lattice points plus the centroids of both triangle orientations. */
-function lattice() {
-  const v1 = [D, 0];
-  const v2 = [D / 2, (D * Math.sqrt(3)) / 2];
-
-  const centres = [];
-  const knots = [];
-  const span = 16;
-
-  const inBounds = ([x, y]) =>
-    x > -1.5 * R && x < WIDTH + 1.5 * R && y > -1.5 * R && y < HEIGHT + 1.5 * R;
-
-  for (let i = -span; i <= span; i++) {
-    for (let j = -span; j <= span; j++) {
-      const p = [i * v1[0] + j * v2[0], i * v1[1] + j * v2[1]];
-      if (inBounds(p)) centres.push(p);
-
-      for (const f of [1 / 3, 2 / 3]) {
-        const k = [p[0] + f * (v1[0] + v2[0]), p[1] + f * (v1[1] + v2[1])];
-        if (inBounds(k)) knots.push([k, f === 1 / 3 ? 0 : Math.PI / 6]);
-      }
-    }
-  }
-  return { centres, knots };
-}
-
 function buildSvg(theme) {
-  const { centres, knots } = lattice();
+  const blooms = theme.blooms
+    .map(
+      (b, i) => `
+    <radialGradient id="bloom${i}" cx="${b.cx}" cy="${b.cy}" r="${b.r}">
+      <stop offset="0%" stop-color="${b.colour}" stop-opacity="${b.alpha}"/>
+      <stop offset="55%" stop-color="${b.colour}" stop-opacity="${(b.alpha * 0.34).toFixed(3)}"/>
+      <stop offset="100%" stop-color="${b.colour}" stop-opacity="0"/>
+    </radialGradient>`,
+    )
+    .join("");
 
-  const stars = centres.map(([x, y]) => polygonPath(starVertices(x, y, R)));
-  const rings = centres.map(([x, y]) =>
-    polygonPath(regularPolygon(x, y, R * INNER_RATIO, POINTS, -Math.PI / 2)),
-  );
-  const cores = centres.map(([x, y]) =>
-    polygonPath(regularPolygon(x, y, R * 0.3, POINTS, -Math.PI / 2)),
-  );
-  const gaps = knots.map(([[x, y], rot]) =>
-    polygonPath(regularPolygon(x, y, R * 0.34, 6, rot)),
-  );
+  const rects = theme.blooms
+    .map((_, i) => `  <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bloom${i})"/>`)
+    .join("\n");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
   <defs>
     <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="${theme.from}"/>
-      <stop offset="52%" stop-color="${theme.via}"/>
-      <stop offset="100%" stop-color="${theme.to}"/>
-    </linearGradient>
-    <radialGradient id="bloom" cx="0.28" cy="0.16" r="0.8">
-      <stop offset="0%" stop-color="${theme.bloom}"/>
-      <stop offset="100%" stop-color="transparent"/>
+      <stop offset="0%" stop-color="${theme.ground[0]}"/>
+      <stop offset="50%" stop-color="${theme.ground[1]}"/>
+      <stop offset="100%" stop-color="${theme.ground[2]}"/>
+    </linearGradient>${blooms}
+    <radialGradient id="vignette" cx="0.5" cy="0.48" r="0.78">
+      <stop offset="52%" stop-color="rgba(0,0,0,0)"/>
+      <stop offset="100%" stop-color="${theme.vignette}"/>
     </radialGradient>
-    <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.8">
-      <stop offset="55%" stop-color="transparent"/>
-      <stop offset="100%" stop-color="rgba(0,0,0,0.26)"/>
-    </radialGradient>
-    <filter id="soften" x="-5%" y="-5%" width="110%" height="110%">
-      <feGaussianBlur stdDeviation="0.6"/>
-    </filter>
   </defs>
 
   <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#ground)"/>
-  <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bloom)"/>
-
-  <g fill="none" filter="url(#soften)" stroke-linejoin="round" stroke-linecap="round">
-    <g stroke="${theme.strapFine}" stroke-width="1.2">
-      ${gaps.map((d) => `<path d="${d}"/>`).join("\n      ")}
-    </g>
-    <g stroke="${theme.strapFine}" stroke-width="1.2">
-      ${rings.map((d) => `<path d="${d}"/>`).join("\n      ")}
-    </g>
-    <g stroke="${theme.strap}" stroke-width="1.8">
-      ${stars.map((d) => `<path d="${d}"/>`).join("\n      ")}
-    </g>
-    <g stroke="${theme.core}" stroke-width="1.2">
-      ${cores.map((d) => `<path d="${d}"/>`).join("\n      ")}
-    </g>
-  </g>
-
+${rects}
   <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#vignette)"/>
 </svg>`;
 }
@@ -183,11 +93,11 @@ for (const theme of Object.values(THEMES)) {
   const buf = Buffer.from(buildSvg(theme));
 
   await sharp(buf, { density: 96 })
-    .avif({ quality: 62, effort: 4 })
+    .avif({ quality: 64, effort: 4 })
     .toFile(path.join(OUT_DIR, `${theme.name}.avif`));
 
   await sharp(buf, { density: 96 })
-    .webp({ quality: 82 })
+    .webp({ quality: 84 })
     .toFile(path.join(OUT_DIR, `${theme.name}.webp`));
 
   const { size } = fs.statSync(path.join(OUT_DIR, `${theme.name}.avif`));

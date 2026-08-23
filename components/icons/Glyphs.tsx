@@ -26,20 +26,14 @@ function svgProps({ className, size = 16 }: GlyphProps) {
 }
 
 /**
- * Raha's mark, and the menu bar's leftmost glyph. A Persian rosette: an
- * eight-point star built from two squares, inside a ring. This stands in for
- * the apple-equivalent position in the menu bar.
+ * Raha's mark, and the menu bar's leftmost glyph.
+ *
+ * A window: a solid title bar over a hollow body. The portfolio is an
+ * operating system, so the mark is the smallest possible drawing of one.
+ * The body is punched out of a filled shape rather than stroked, because at
+ * 14px in the menu bar a stroke renders under a pixel wide and disappears.
  */
-export function Rosette({ className, size = 16 }: GlyphProps) {
-  // Solid rather than stroked: at 14px in the menu bar, outline strokes render
-  // under a pixel wide and collapse into a smudge. An eight-point star with a
-  // punched centre stays crisp at any size.
-  const star = Array.from({ length: 16 }, (_, k) => {
-    const a = -Math.PI / 2 + (k * Math.PI) / 8;
-    const r = k % 2 === 0 ? 11 : 4.9;
-    return `${(12 + r * Math.cos(a)).toFixed(2)},${(12 + r * Math.sin(a)).toFixed(2)}`;
-  }).join(" ");
-
+export function Mark({ className, size = 16 }: GlyphProps) {
   return (
     <svg
       className={className}
@@ -53,7 +47,7 @@ export function Rosette({ className, size = 16 }: GlyphProps) {
       <path
         fillRule="evenodd"
         clipRule="evenodd"
-        d={`M ${star} Z M 12 8.6 A 3.4 3.4 0 1 0 12 15.4 A 3.4 3.4 0 1 0 12 8.6 Z`}
+        d="M6.6 3h10.8a3.6 3.6 0 0 1 3.6 3.6v10.8a3.6 3.6 0 0 1-3.6 3.6H6.6a3.6 3.6 0 0 1-3.6-3.6V6.6A3.6 3.6 0 0 1 6.6 3ZM7 8.6h10a1.4 1.4 0 0 1 1.4 1.4v6.6a1.4 1.4 0 0 1-1.4 1.4H7a1.4 1.4 0 0 1-1.4-1.4V10A1.4 1.4 0 0 1 7 8.6Z"
       />
     </svg>
   );
@@ -114,7 +108,7 @@ export function Sun(props: GlyphProps) {
   );
 }
 
-/** Crescent, for the dark side of the theme toggle. Also reads as Persian. */
+/** Crescent, for the dark side of the theme toggle. */
 export function Moon(props: GlyphProps) {
   return (
     <svg {...svgProps(props)}>
