@@ -65,7 +65,7 @@ export function TabletDock({ apps, onLaunch, onDropRight, registerRect }: Props)
       >
         <ul
           className="flex items-center gap-3 border border-[var(--window-border)] px-3 py-2 shadow-[var(--window-shadow)] backdrop-blur-2xl"
-          style={{ background: "var(--sidebar-tint)", borderRadius: 22 }}
+          style={{ background: "var(--sidebar-tint)", borderRadius: "var(--ipad-dock-radius)" }}
         >
           {apps.map((app) => (
             <li key={app.id}>
@@ -81,12 +81,17 @@ export function TabletDock({ apps, onLaunch, onDropRight, registerRect }: Props)
                 }}
                 aria-label={app.label}
                 // 44px minimum touch target throughout the tablet shell.
-                className={`flex h-11 w-11 items-center justify-center border border-white/25 bg-white/25 text-[#16303c] shadow-sm backdrop-blur-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:bg-white/20 dark:text-white ${
+                className={`flex items-center justify-center border border-white/25 bg-white/25 text-[#16303c] shadow-sm backdrop-blur-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:bg-white/20 dark:text-white ${
                   draggingId === app.id ? "scale-110 opacity-80" : ""
                 }`}
-                style={{ borderRadius: "22%", touchAction: "none" }}
+                style={{
+                  width: "var(--ipad-dock-tile)",
+                  height: "var(--ipad-dock-tile)",
+                  borderRadius: "22%",
+                  touchAction: "none",
+                }}
               >
-                <app.Glyph size={22} />
+                <app.Glyph size={28} />
               </button>
             </li>
           ))}

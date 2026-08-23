@@ -165,7 +165,11 @@ export function TabletShell({ projects, aboutHtml }: Props) {
       <Wallpaper />
       <StatusBar />
 
-      <main className="absolute inset-x-0 bottom-0 top-9" aria-label="Home">
+      <main
+        className="absolute inset-x-0 bottom-0"
+        style={{ top: "var(--ipad-status-height)" }}
+        aria-label="Home"
+      >
         <h1 className="sr-only">Rahatoon, portfolio of Raha Khodabakhshi</h1>
 
         {/* Home screen sits underneath, so an app closing reveals it again. */}
@@ -204,8 +208,11 @@ export function TabletShell({ projects, aboutHtml }: Props) {
               key="app"
               // Ends above the dock rather than running under it, so an app's
               // own bottom chrome (Finder's path bar) is never covered.
-              className="absolute inset-x-0 top-0 bottom-[76px] overflow-hidden rounded-2xl"
-              style={{ background: "var(--surface)" }}
+              className="absolute inset-x-0 top-0 overflow-hidden rounded-2xl"
+              style={{
+                bottom: "var(--ipad-dock-reserve)",
+                background: "var(--surface)",
+              }}
               // Zooms out of, and back into, the icon that launched it.
               initial={
                 reduceMotion || !origin

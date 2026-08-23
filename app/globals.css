@@ -68,6 +68,15 @@
   --ios-sheet-radius: 12px;
   --ios-search-height: 36px;
 
+  /* iPadOS. The status bar is shorter than the phone's because there is no
+     island to clear, and dock tiles are larger than the phone's. */
+  --ipad-status-height: 24px;
+  --ipad-dock-tile: 60px;
+  --ipad-dock-radius: 22px;
+  /* Dock tile plus its 8px padding, its 28px lift, and an 8px gap. The app
+     region ends here so an app's own bottom chrome is never covered. */
+  --ipad-dock-reserve: 112px;
+
   --toolbar-height: 52px;      /* macOS unified toolbar */
   --sidebar-width: 220px;      /* Finder sidebar at its default width */
   --list-row-height: 24px;     /* Finder list row */

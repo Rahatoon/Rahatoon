@@ -22,8 +22,8 @@ export function StatusBar() {
 
   return (
     <div
-      className="fixed inset-x-0 top-0 z-40 flex h-9 items-center justify-between px-6 text-2xs"
-      style={{ color: "var(--foreground)" }}
+      className="fixed inset-x-0 top-0 z-40 flex items-center justify-between px-6 text-xs"
+      style={{ height: "var(--ipad-status-height)", color: "var(--foreground)" }}
     >
       <span className="font-semibold tabular-nums" suppressHydrationWarning>
         {now
@@ -36,7 +36,7 @@ export function StatusBar() {
           type="button"
           onClick={toggle}
           aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} appearance`}
-          className="flex h-11 w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+          className="relative flex h-6 w-6 items-center justify-center after:absolute after:h-11 after:w-11 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
         >
           {theme === "dark" ? <Moon size={14} /> : <Sun size={14} />}
         </button>

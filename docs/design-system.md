@@ -59,6 +59,18 @@ Grouped list colours: `--ios-grouped-bg` `#F2F2F7` light / `#000000` dark,
 `rgba(84,84,88,0.65)`. Separators are inset to the label, not the screen edge.
 Body copy is 17px at a 1.6 line height. Touch targets are at least 44px.
 
+## iPadOS metrics
+
+| Token | Value | What it is |
+|---|---|---|
+| `--ipad-status-height` | 24px | Status bar. Shorter than the phone's, no island to clear. |
+| `--ipad-dock-tile` | 60px | Dock tile. Larger than the phone's. |
+| `--ipad-dock-radius` | 22px | Dock pill corner. |
+| `--ipad-dock-reserve` | 112px | Where an open app ends, so the dock never covers its bottom chrome. |
+
+Home screen icons are 60px squircles at a 22% corner radius, six per row. Split
+View snaps to 30/50/70. There is no window dragging or resizing here.
+
 ## System blue, and two deliberate deviations
 
 Apple's system blue fails WCAG AA for small text. The brief asks for
@@ -86,16 +98,20 @@ reports as authenticated but switched off per conversation, which is why the
 file URLs could not be read. Then these are worth checking, most likely to be
 wrong first.
 
-1. **Dock tile size.** 56px here. macOS varies with the user's size slider, so
-   the kit's value is whatever it was drawn at. Set `--dock-tile` and
-   `BASE_SIZE` in `components/os/Dock.tsx` together.
+1. **Dock tile size.** 56px on macOS, 60px on iPadOS. macOS varies with the
+   user's size slider, so the kit's value is whatever it was drawn at. For
+   macOS set `--dock-tile` and `BASE_SIZE` in `components/os/Dock.tsx`
+   together; for iPadOS set `--ipad-dock-tile`, and `--ipad-dock-reserve` with
+   it so an open app still clears the dock.
 2. **Toolbar height** with the search field inline. 52px here, which is the
    unified toolbar figure; a kit drawn with a taller search row may differ.
 3. **iOS sheet corner.** 12px here. The documented value is 10px, but iOS 16
    renders nearer 12. Worth taking whichever the kit uses.
 4. **Sidebar width.** 220px here, the Finder default. Kits sometimes draw 180.
-5. **Traffic light pitch.** 20px here. Confident, but cheap to confirm.
-6. **Menu bar type size.** 13px here. Confident.
+5. **iPad status bar.** 24px here. Confident, but a kit drawn for a Face ID
+   iPad may show more.
+6. **Traffic light pitch.** 20px here. Confident, but cheap to confirm.
+7. **Menu bar type size.** 13px here. Confident.
 
 Everything in the two metric tables above is measured in a browser by the
 checks that run against the built site, so a change to any token that breaks a
