@@ -186,7 +186,7 @@ export function Window({ window: win, zIndex, focused, children }: Props) {
           zoomDisabled={!win.resizable}
         />
         <span
-          className={`pointer-events-none flex-1 truncate text-center text-xs font-semibold ${
+          className={`pointer-events-none flex-1 truncate text-center text-sm font-semibold ${
             focused ? "text-foreground" : "text-foreground-muted"
           }`}
         >

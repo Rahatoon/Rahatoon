@@ -105,8 +105,13 @@ export function GetInfoSheet({
         aria-modal="true"
         aria-label={`${project.title} Info`}
         onClick={(event) => event.stopPropagation()}
-        className="flex min-h-0 flex-col overflow-hidden rounded-t-2xl border-t"
-        style={{ borderColor: "var(--window-border)", background: "var(--surface)" }}
+        className="flex min-h-0 flex-col overflow-hidden border-t"
+        style={{
+          borderTopLeftRadius: "var(--ios-sheet-radius)",
+          borderTopRightRadius: "var(--ios-sheet-radius)",
+          borderColor: "var(--window-border)",
+          background: "var(--surface)",
+        }}
         initial={reduceMotion ? { opacity: 0 } : { y: "100%" }}
         animate={{ y: 0, opacity: 1, height: `${heightFraction * 100}%` }}
         // Dismissal is a quick slide, not a spring, so the sheet leaves the

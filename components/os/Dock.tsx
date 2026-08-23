@@ -24,7 +24,8 @@ import {
 import { SOCIAL_LINKS, CONTACT_EMAIL } from "@/content/links";
 import { dockMagnification } from "@/lib/physics";
 
-const BASE_SIZE = 44;
+/** Dock tile at rest. macOS sits around this size at its default slider. */
+const BASE_SIZE = 56;
 const { maxScale, neighbours } = dockMagnification;
 
 export type DockAppId =
@@ -197,7 +198,7 @@ function DockItem({
   const smoothScale = useSpring(scale, { stiffness: 520, damping: 34, mass: 0.32 });
   const size = useTransform(smoothScale, (s) => BASE_SIZE * s);
   // The glyph grows with its tile, as a real dock icon does.
-  const glyphSize = useTransform(smoothScale, (s) => 24 * s);
+  const glyphSize = useTransform(smoothScale, (s) => 30 * s);
 
   const { Glyph, label } = entry;
 

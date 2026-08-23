@@ -65,6 +65,13 @@
   --ios-large-title: 34px;
   --ios-home-indicator-width: 134px;
   --ios-home-indicator-height: 5px;
+  --ios-sheet-radius: 12px;
+  --ios-search-height: 36px;
+
+  --toolbar-height: 52px;      /* macOS unified toolbar */
+  --sidebar-width: 220px;      /* Finder sidebar at its default width */
+  --list-row-height: 24px;     /* Finder list row */
+  --dock-tile: 56px;           /* dock tile at rest */
 }
 
 :root {

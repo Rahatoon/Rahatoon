@@ -35,6 +35,22 @@ export type WindowInstance = {
   resizable: boolean;
 };
 
+/**
+ * Default window size per app, so every entry point opens an app at the same
+ * size without each call site having to remember. Finder is wide enough for
+ * all five list columns beside the 220px sidebar: narrower and Role and Status
+ * get pushed out of view.
+ */
+const APP_SIZE: Record<AppId, { width: number; height: number }> = {
+  finder: { width: 980, height: 600 },
+  "case-study": { width: 760, height: 560 },
+  "get-info": { width: 320, height: 540 },
+  notes: { width: 640, height: 560 },
+  terminal: { width: 720, height: 460 },
+  trash: { width: 520, height: 380 },
+  "quick-look": { width: 720, height: 520 },
+};
+
 export const MIN_WIDTH = 480;
 export const MIN_HEIGHT = 360;
 const MENU_BAR_HEIGHT = 24;
@@ -118,11 +134,11 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
         appId,
         title,
         payload,
-        width = 720,
-        height = 520,
         resizable = true,
         singleton = true,
       } = options;
+      const width = options.width ?? APP_SIZE[appId].width;
+      const height = options.height ?? APP_SIZE[appId].height;
 
       let openedId = "";
 

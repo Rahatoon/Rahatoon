@@ -137,8 +137,12 @@ export function Finder({
   return (
     <div ref={surfaceRef} tabIndex={-1} className="flex h-full min-h-0 flex-col outline-none">
       <div
-        className="flex shrink-0 items-center gap-3 border-b px-3 py-2"
-        style={{ borderColor: "var(--window-border)", background: "var(--titlebar)" }}
+        className="flex shrink-0 items-center gap-3 border-b px-3"
+        style={{
+          height: "var(--toolbar-height)",
+          borderColor: "var(--window-border)",
+          background: "var(--titlebar)",
+        }}
       >
         <div
           role="radiogroup"
@@ -152,7 +156,7 @@ export function Finder({
               role="radio"
               aria-checked={view === mode.id}
               onClick={() => setView(mode.id)}
-              className={`px-2.5 py-1 text-2xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+              className={`flex h-[22px] items-center px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
                 view === mode.id
                   ? "bg-accent text-[var(--accent-contrast)]"
                   : "bg-transparent hover:bg-black/5 dark:hover:bg-white/10"
@@ -163,14 +167,14 @@ export function Finder({
           ))}
         </div>
 
-        <label className="ml-auto flex items-center gap-1.5 rounded-md border border-[var(--window-border)] bg-surface px-2 py-1">
+        <label className="ml-auto flex h-[22px] items-center gap-1.5 rounded-md border border-[var(--window-border)] bg-surface px-2">
           <SearchGlyph size={12} />
           <span className="sr-only">Search work</span>
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search title, tools, role"
-            className="w-44 bg-transparent text-2xs outline-none placeholder:text-foreground-muted"
+            className="w-44 bg-transparent text-xs outline-none placeholder:text-foreground-muted"
           />
         </label>
       </div>
@@ -178,8 +182,12 @@ export function Finder({
       <div className="flex min-h-0 flex-1">
         <nav
           aria-label="Places"
-          className="w-44 shrink-0 overflow-y-auto border-r p-2"
-          style={{ borderColor: "var(--window-border)", background: "var(--sidebar-tint)" }}
+          className="shrink-0 overflow-y-auto border-r p-2"
+          style={{
+            width: "var(--sidebar-width)",
+            borderColor: "var(--window-border)",
+            background: "var(--sidebar-tint)",
+          }}
         >
           <SidebarGroup label="Favourites">
             {(
@@ -251,7 +259,7 @@ export function Finder({
       </div>
 
       <div
-        className="flex shrink-0 items-center gap-1 border-t px-3 py-1 font-mono text-2xs text-foreground-muted"
+        className="flex h-6 shrink-0 items-center gap-1 border-t px-3 font-mono text-2xs text-foreground-muted"
         style={{ borderColor: "var(--window-border)", background: "var(--titlebar)" }}
       >
         <span>Rahatoon</span>
@@ -272,7 +280,7 @@ export function Finder({
 function SidebarGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="mb-3">
-      <p className="px-2 pb-1 text-2xs font-semibold uppercase tracking-widest text-foreground-muted">
+      <p className="px-2 pb-1 text-2xs font-semibold text-foreground-muted">
         {label}
       </p>
       <ul className="space-y-0.5">{children}</ul>
@@ -297,11 +305,11 @@ function SidebarItem({
         type="button"
         onClick={onClick}
         aria-current={active || undefined}
-        className={`flex w-full items-center gap-1.5 rounded px-2 py-1 text-left text-2xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+        className={`flex h-6 w-full items-center gap-1.5 rounded px-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
           active ? "bg-accent text-[var(--accent-contrast)]" : "hover:bg-black/5 dark:hover:bg-white/10"
         }`}
       >
-        {folder ? <FolderGlyph size={13} /> : <DocumentGlyph size={13} />}
+        {folder ? <FolderGlyph size={15} /> : <DocumentGlyph size={15} />}
         <span className="truncate">{label}</span>
       </button>
     </li>
@@ -341,7 +349,7 @@ function IconView({
             <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--window-border)] bg-surface-secondary">
               <DocumentGlyph size={24} />
             </span>
-            <span className="line-clamp-2 text-2xs leading-tight">{project.title}</span>
+            <span className="line-clamp-2 text-xs leading-tight">{project.title}</span>
           </button>
         </li>
       ))}
@@ -372,8 +380,11 @@ function ListView({
   sort: { key: SortKey; ascending: boolean };
   onSort: (key: SortKey) => void;
 }) {
+  // table-fixed so the percentage column widths win and truncate actually
+  // truncates. Under auto layout a truncated cell still demands its full
+  // content width, which pushed Role and Status out past the window edge.
   return (
-    <table className="w-full border-collapse text-2xs">
+    <table className="w-full min-w-[620px] table-fixed border-collapse text-sm">
       <thead className="sticky top-0" style={{ background: "var(--titlebar)" }}>
         <tr>
           {COLUMNS.map((column) => (
@@ -392,7 +403,7 @@ function ListView({
               <button
                 type="button"
                 onClick={() => onSort(column.key)}
-                className="flex w-full items-center gap-1 px-3 py-1.5 text-left hover:bg-black/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent dark:hover:bg-white/10"
+                className="flex h-6 w-full items-center gap-1 px-3 text-left text-2xs hover:bg-black/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent dark:hover:bg-white/10"
               >
                 {column.label}
                 {sort.key === column.key && (
@@ -422,11 +433,11 @@ function ListView({
                 : "odd:bg-black/[0.025] hover:bg-black/5 dark:odd:bg-white/[0.03] dark:hover:bg-white/10"
             }`}
           >
-            <td className="truncate px-3 py-1.5">{project.title}</td>
-            <td className="px-3 py-1.5 tabular-nums">{formatYearRange(project)}</td>
-            <td className="truncate px-3 py-1.5">{FOLDER_LABELS[project.folder]}</td>
-            <td className="truncate px-3 py-1.5">{project.role}</td>
-            <td className="px-3 py-1.5">{formatStatus(project.status)}</td>
+            <td className="truncate px-3 py-0.5">{project.title}</td>
+            <td className="px-3 py-0.5 tabular-nums">{formatYearRange(project)}</td>
+            <td className="truncate px-3 py-0.5">{FOLDER_LABELS[project.folder]}</td>
+            <td className="truncate px-3 py-0.5">{project.role}</td>
+            <td className="px-3 py-0.5">{formatStatus(project.status)}</td>
           </tr>
         ))}
       </tbody>

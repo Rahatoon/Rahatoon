@@ -51,8 +51,8 @@ export function PhoneFinder({ projects, initialFolder, onOpen }: Props) {
   return (
     <div className="pb-10" style={{ background: "var(--ios-grouped-bg)" }}>
       <div className="px-4 pb-3 pt-1">
-        <label className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-[17px]"
-          style={{ background: "var(--ios-cell-bg)" }}>
+        <label className="flex items-center gap-2 rounded-[10px] px-3 text-[17px]"
+          style={{ height: "var(--ios-search-height)", background: "var(--ios-cell-bg)" }}>
           <SearchGlyph size={15} />
           <span className="sr-only">Search work</span>
           <input

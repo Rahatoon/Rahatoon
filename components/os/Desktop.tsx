@@ -69,8 +69,6 @@ export function Desktop({ projects, aboutHtml }: Props) {
         appId: "case-study",
         title: project?.title ?? item.title,
         payload: { slug: item.slug },
-        width: 760,
-        height: 560,
       });
       return;
     }
@@ -78,8 +76,6 @@ export function Desktop({ projects, aboutHtml }: Props) {
       appId: "finder",
       title: item.title,
       payload: { folder: item.folder },
-      width: 820,
-      height: 540,
     });
   };
 
@@ -90,8 +86,6 @@ export function Desktop({ projects, aboutHtml }: Props) {
       appId: "get-info",
       title: `${project?.title ?? item.title} Info`,
       payload: { slug: item.slug },
-      width: 320,
-      height: 520,
       resizable: false,
     });
   };
@@ -125,7 +119,7 @@ export function Desktop({ projects, aboutHtml }: Props) {
 
     return {
       newFinderWindow: () =>
-        open({ appId: "finder", title: "All Work", width: 820, height: 540 }),
+        open({ appId: "finder", title: "All Work" }),
       openAbout: () => open({ appId: "notes", title: "Notes" }),
       getInfo: focusedProject
         ? () =>
@@ -133,8 +127,6 @@ export function Desktop({ projects, aboutHtml }: Props) {
               appId: "get-info",
               title: `${focusedProject.title} Info`,
               payload: { slug: focusedProject.slug },
-              width: 320,
-              height: 540,
               resizable: false,
             })
         : null,

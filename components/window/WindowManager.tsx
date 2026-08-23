@@ -37,8 +37,6 @@ export function WindowManager({ projects, aboutHtml }: Props) {
         appId: "case-study",
         title: project.title,
         payload: { slug: project.slug },
-        width: 760,
-        height: 560,
       }),
     [open],
   );
@@ -49,8 +47,6 @@ export function WindowManager({ projects, aboutHtml }: Props) {
         appId: "get-info",
         title: `${project.title} Info`,
         payload: { slug: project.slug },
-        width: 320,
-        height: 540,
         resizable: false,
       }),
     [open],
@@ -58,7 +54,7 @@ export function WindowManager({ projects, aboutHtml }: Props) {
 
   const openFolder = useCallback(
     (folder: string, title: string) =>
-      open({ appId: "finder", title, payload: { folder }, width: 820, height: 540 }),
+      open({ appId: "finder", title, payload: { folder } }),
     [open],
   );
 
@@ -77,7 +73,7 @@ export function WindowManager({ projects, aboutHtml }: Props) {
 
       if (event.key.toLowerCase() === "n") {
         event.preventDefault();
-        open({ appId: "finder", title: "All Work", width: 820, height: 540 });
+        open({ appId: "finder", title: "All Work" });
         return;
       }
 
