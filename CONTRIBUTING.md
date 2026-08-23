@@ -1,5 +1,9 @@
 # Working on Rahatoon
 
+For the interface itself (system metrics, colour tokens, what is matched to
+the Big Sur and iOS 16 language and what is original), see
+[docs/design-system.md](docs/design-system.md).
+
 ## Adding a project
 
 Create one file: `content/projects/<slug>.mdx`. That is the whole job. The
