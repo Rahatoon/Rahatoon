@@ -10,6 +10,15 @@ export const metadata: Metadata = {
   description: "Curriculum vitae for Raha Khodabakhshi.",
 };
 
+/**
+ * "2022 to 2026". A comma was doing the job of a range and reading as two
+ * separate years, and em dashes are out per the brief, so the range is spelled.
+ */
+function formatPeriod(start: string, end: string) {
+  if (!end || end === start) return start;
+  return `${start} to ${end}`;
+}
+
 export default function CVPage() {
   const cv = getCV();
   const selectedWork = getAllProjects()
@@ -52,7 +61,7 @@ export default function CVPage() {
             key={`${entry.institution}-${entry.program}`}
             heading={entry.program}
             subheading={entry.institution}
-            period={`${entry.start}, ${entry.end}`}
+            period={formatPeriod(entry.start, entry.end)}
             body={entry.note}
           />
         ))}
@@ -64,7 +73,7 @@ export default function CVPage() {
             key={`${entry.organisation}-${entry.role}`}
             heading={entry.role}
             subheading={entry.organisation}
-            period={`${entry.start}, ${entry.end}`}
+            period={formatPeriod(entry.start, entry.end)}
             body={entry.summary}
           />
         ))}

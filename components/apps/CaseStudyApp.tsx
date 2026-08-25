@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { OSProject } from "@/lib/osData";
+import { CoverPreview } from "@/components/media/CoverPreview";
 import { getProjectFacts, formatOutcome } from "@/lib/projectFacts";
 import { useWindowManager } from "@/lib/useWindowManager";
 
@@ -34,13 +35,23 @@ export function CaseStudyApp({
         <p className="font-mono text-2xs uppercase tracking-widest text-foreground-muted">
           {facts.find((f) => f.label === "Folder")?.value}
         </p>
-        <h1
-          className={`mt-1.5 font-display leading-tight ${phone ? "text-3xl" : "text-4xl"}`}
-        >
-          {project.title}
-        </h1>
-        <p className="mt-2 text-sm text-foreground-muted">{project.subtitle}</p>
+        {/* The phone's nav bar already carries the title as its large heading,
+            so repeating it here read as a mistake and gave the view two h1s.
+            A window's title bar is chrome, not a heading, so the window
+            variant still needs one. */}
+        {!phone && (
+          <h1 className="mt-1.5 font-display text-4xl leading-tight">{project.title}</h1>
+        )}
+        <p className={`text-sm text-foreground-muted ${phone ? "mt-1" : "mt-2"}`}>
+          {project.subtitle}
+        </p>
       </header>
+
+      <CoverPreview
+        project={project}
+        className="mb-8 aspect-video w-full rounded-lg border border-[var(--window-border)]"
+        sizes={phone ? "100vw" : "640px"}
+      />
 
       <dl className="mb-8 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-[var(--window-border)] py-4">
         {facts.slice(0, 6).map((fact) => (
