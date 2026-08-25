@@ -56,18 +56,49 @@ Three deliberate departures:
   a home screen of six folders, or a desktop of hero projects, is scannable at
   a glance rather than six identical tiles.
 
+## Window frames
+
+The kit draws three window frames, and the difference between them is
+structural, not decorative. Which one an app wears is decided by
+`SIDEBAR_CHROME` in `components/window/Window.tsx`.
+
+| Kit frame | Used by | Shape |
+|---|---|---|
+| `#01 Window Frame/Active/Titlebar` | Case studies, Notes, Terminal, Get Info, Trash | 28px bar, title centred, lights at (8, 8) |
+| `#01 Window Frame/Active/Toolbar #01` | (the toolbar half of the sidebar frame) | 52px unified toolbar, lights at (20, 20) |
+| `#01 Window Frame/Active/Sidebar` | Finder | Sidebar full height, lights at (20, 20) on it, no title bar |
+
+The lights are not inset by a fixed amount: in each frame they are simply
+centred in whatever bar they sit in. 8px in a 28px bar, 20px in a 52px one.
+That is why there are two tokens rather than one.
+
+**The sidebar frame is the Big Sur signature and the thing most easily got
+wrong.** There is no title bar at all. The sidebar starts at the very top of
+the window, carries the window's own left corners, runs to the bottom, and the
+traffic lights sit on it. The toolbar, its 1px rule, and the path bar all live
+in the content column to its right, so the rule starts at x=200 rather than
+spanning the window.
+
+Because there is no title bar, the toolbar is what you drag the window by, as
+it is in macOS. `useWindowDrag()` hands an app the window's drag handlers so
+its own toolbar can be the drag region. An invisible strip cannot do this job:
+above the app it swallows every toolbar click, below it the app's own boxes
+catch the press first.
+
 ## macOS metrics
 
 | Token | Value | What it is |
 |---|---|---|
 | `--menubar-height` | 24px | Menu bar. Type is 13px. |
 | `--titlebar-height` | 28px | Plain title bar, no toolbar. Title is 13px semibold. |
-| `--traffic-inset` | 20px | Traffic lights from the window's left edge. |
 | `--window-radius` | 10px | Window corner. |
 | `--toolbar-height` | 52px | Unified toolbar, used by Finder. |
 | `--toolbar-search-height` | 26px | Search field inside the toolbar. Kit: `#05 Fields/#01 Search Fields/#01 Normal`, 160 x 26 (its Active variant is 28). |
 | `--path-bar-height` | 28px | Path bar along the window's foot. Kit: `#03 Path control/Path control`, 490 x 28. |
-| `--sidebar-width` | 220px | Finder sidebar. Rows are 13px on 22px. |
+| `--sidebar-width` | 200px | Finder sidebar, full height. Rows are 13px on 22px. |
+| `--sidebar-top-reserve` | 52px | The strip the traffic lights sit in. Nothing else may occupy it, and the rows scroll under it. |
+| `--traffic-inset` | 8px | Lights in a 28px title bar. |
+| `--traffic-inset-unified` | 20px | Lights in a 52px toolbar, or on a sidebar. |
 | `--list-row-height` | 22px | Finder list and sidebar row. Kit: `#01 Row Items/#01 Text/Normal` and `#12 Folder/Normal`, both 180 x 22. Type is 13px, headers 11px. |
 | `--dock-tile` | 50px | Dock tile at rest. |
 | `--dock-gap` | 12px | Gap between dock tiles. |
@@ -152,7 +183,7 @@ Already correct, and left alone:
 | Menu bar 24px | `#03 Tools/Status Bar/#01 Status Bar`, 800 x 24 |
 | Segmented control 22px | `#01 UI Elements/#03 Segmented Control/1 buttons` |
 | Traffic lights 12px at a 20px pitch | `#00 Lights/Default/#01 Lights`, 52 x 12 |
-| Sidebar width 220px | matched, so no change |
+| iOS status bar and island | see the iOS table |
 | iOS nav bar 44px | `TopNavigation / iPhone 14 Pro / Default`, 103 total |
 | iOS search field 36px | `SearchField`, 343 x 36 |
 | Island height 37px | `StatusBarDynamicIsland` |
@@ -161,6 +192,9 @@ Corrected, kit value taken:
 
 | Was | Now | Kit source |
 |---|---|---|
+| Finder: title bar over a sunk sidebar | full-height sidebar, no title bar | `#01 Window Frame/Active/Sidebar` |
+| Sidebar 220px | 200px | same |
+| Traffic lights inset 20px everywhere | 8px in a title bar, 20px unified | `Titlebar` vs `Toolbar #01` |
 | Dock tile 56px, 6px gaps | 50px, 12px gaps | `#03 Tools/Dock/Panel`, 806 x 72 |
 | Search field 22px | 26px | `#05 Fields/#01 Search Fields/#01 Normal` |
 | Path bar 24px | 28px | `#03 Path control/Path control` |

@@ -71,7 +71,7 @@ const browser = await chromium.launch(executablePath ? { executablePath } : {});
   expect("list row (token)", await tokenPx(page, "--list-row-height"), 22);
   expect("path bar (token)", await tokenPx(page, "--path-bar-height"), 28);
   expect("toolbar search (token)", await tokenPx(page, "--toolbar-search-height"), 26);
-  expect("sidebar width (token)", await tokenPx(page, "--sidebar-width"), 220);
+  expect("sidebar width (token)", await tokenPx(page, "--sidebar-width"), 200);
 
   expect(
     "search field (rendered)",
@@ -84,6 +84,24 @@ const browser = await chromium.launch(executablePath ? { executablePath } : {});
     await boxHeight(page, 'nav[aria-label="Places"] button'),
     22,
     0.5,
+  );
+
+  // kit: the Sidebar frame puts the lights at (20, 20) with no title bar, so
+  // Finder's sidebar must clear that strip before its first row.
+  expect("traffic inset, unified (token)", await tokenPx(page, "--traffic-inset-unified"), 20);
+  expect("traffic inset, title bar (token)", await tokenPx(page, "--traffic-inset"), 8);
+  expect("sidebar reserves the lights' strip", await boxHeight(page, "[data-sidebar-reserve]"), 52);
+  expect(
+    "sidebar runs the window's full height",
+    await page.evaluate(() => {
+      const strip = document.querySelector("[data-sidebar-reserve]");
+      const column = strip.parentElement;
+      const win = strip.closest("[data-window]");
+      // clientHeight, not the bounding box: the window draws a 1px border on
+      // each edge, so its border box is 2px taller than anything inside it.
+      return Math.round(column.getBoundingClientRect().height) - win.clientHeight;
+    }),
+    0,
   );
 
   // kit: #00 Lights/Default 52 x 12, so 12px lights at a 20px pitch.

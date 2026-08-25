@@ -55,7 +55,13 @@
      iOS 16 on a Dynamic Island device. */
   --menubar-height: 24px;      /* macOS menu bar */
   --titlebar-height: 28px;     /* macOS plain title bar, no toolbar */
-  --traffic-inset: 20px;       /* traffic lights from the window's left edge */
+  /* The kit insets the lights differently per window frame, and both are
+     simply the bar's own centring:
+       #01 Window Frame/Active/Titlebar  lights at (8, 8)  in a 28px bar
+       #01 Window Frame/Active/Toolbar   lights at (20, 20) in a 52px bar
+       #01 Window Frame/Active/Sidebar   lights at (20, 20) over the sidebar */
+  --traffic-inset: 8px;          /* plain 28px title bar */
+  --traffic-inset-unified: 20px; /* 52px toolbar, and sidebar windows */
   --window-radius: 10px;       /* Big Sur window corner */
 
   /* Measured off the iOS 16 UI Kit, by its own layer names:
@@ -104,9 +110,12 @@
                                                  62px pitch, so 50px tiles
                                                  with 12px gaps. */
   --toolbar-height: 52px;      /* macOS unified toolbar */
+  /* The sidebar's top strip, which the traffic lights sit in and which nothing
+     else may occupy. Same height as the toolbar beside it, so the two line up. */
+  --sidebar-top-reserve: 52px;
   --toolbar-search-height: 26px; /* search field inside the toolbar */
   --path-bar-height: 28px;     /* Finder path bar along the window's foot */
-  --sidebar-width: 220px;      /* Finder sidebar at its default width */
+  --sidebar-width: 200px;      /* #01 Window Frame/Active/Sidebar, full height */
   --list-row-height: 22px;     /* Finder list and sidebar row */
   /* Mirrored by BASE_SIZE in components/os/Dock.tsx, which needs it as a
      number for the magnification maths. The browser metrics check reads the

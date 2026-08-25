@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { TrafficLights } from "./TrafficLights";
 import {
@@ -13,6 +13,36 @@ import {
 import { genieMinimiseDurationMs, windowOpenSpring } from "@/lib/physics";
 
 const MENU_BAR_HEIGHT = 24;
+
+/**
+ * Which window frame from the Big Sur kit an app wears.
+ *
+ * "sidebar" is `#01 Window Frame/Active/Sidebar`: no title bar at all, the
+ * sidebar runs the full height of the window and owns its left corners, and
+ * the traffic lights sit on the sidebar rather than in a bar of their own.
+ * Everything else is `#01 Window Frame/Active/Titlebar`, a 28px bar with the
+ * title centred in it.
+ */
+const SIDEBAR_CHROME = new Set(["finder"]);
+
+type DragProps = {
+  onPointerDown: (event: React.PointerEvent) => void;
+  onDoubleClick: () => void;
+};
+
+const WindowDragContext = createContext<DragProps | null>(null);
+
+/**
+ * Lets an app make part of itself the window's drag region.
+ *
+ * A sidebar window has no title bar, so its toolbar is what you drag it by, the
+ * way macOS does it. An invisible strip cannot do that job: put it above the
+ * app and it swallows every toolbar click, put it below and the app's own
+ * boxes catch the press before it ever reaches the strip.
+ */
+export function useWindowDrag() {
+  return useContext(WindowDragContext);
+}
 
 /** The eight resize handles, and which edges each one moves. */
 const HANDLES = [
@@ -36,6 +66,7 @@ type Props = {
 export function Window({ window: win, zIndex, focused, children }: Props) {
   const { close, minimise, toggleZoom, focus, setFrame, dockRects } = useWindowManager();
   const reduceMotion = useReducedMotion();
+  const sidebarChrome = SIDEBAR_CHROME.has(win.appId);
   const [genie, setGenie] = useState<{ x: number; y: number } | null>(null);
   const frameRef = useRef(win.frame);
   frameRef.current = win.frame;
@@ -109,6 +140,14 @@ export function Window({ window: win, zIndex, focused, children }: Props) {
   };
 
   /** Genie: scale and skew down into this app's dock icon. */
+  const dragProps = useMemo<DragProps>(
+    () => ({ onPointerDown: startDrag, onDoubleClick: () => toggleZoom(win.id) }),
+    // startDrag closes over refs and stable setters, so it does not need to be
+    // a dependency for correctness here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [win.id, toggleZoom],
+  );
+
   const handleMinimise = () => {
     if (reduceMotion) {
       minimise(win.id);
@@ -131,10 +170,14 @@ export function Window({ window: win, zIndex, focused, children }: Props) {
   if (win.minimised) return null;
 
   return (
+    <WindowDragContext.Provider value={dragProps}>
     <motion.div
       role="dialog"
       aria-label={win.title}
       aria-modal={false}
+      // Lets the metrics check find a window's own bounds without guessing at
+      // the DOM shape around it.
+      data-window={win.appId}
       onPointerDown={() => focus(win.id)}
       className="absolute flex flex-col overflow-hidden border"
       style={{
@@ -166,37 +209,63 @@ export function Window({ window: win, zIndex, focused, children }: Props) {
             : windowOpenSpring
       }
     >
-      <div
-        onPointerDown={startDrag}
-        onDoubleClick={() => toggleZoom(win.id)}
-        className="flex shrink-0 cursor-default items-center gap-3 border-b backdrop-blur-xl"
-        style={{
-          height: "var(--titlebar-height)",
-          paddingLeft: "var(--traffic-inset)",
-          paddingRight: "var(--traffic-inset)",
-          borderColor: "var(--window-border)",
-          background: "var(--titlebar)",
-        }}
-      >
-        <TrafficLights
-          focused={focused}
-          onClose={() => close(win.id)}
-          onMinimise={handleMinimise}
-          onZoom={() => toggleZoom(win.id)}
-          zoomDisabled={!win.resizable}
-        />
-        <span
-          className={`pointer-events-none flex-1 truncate text-center text-sm font-semibold ${
-            focused ? "text-foreground" : "text-foreground-muted"
-          }`}
-        >
-          {win.title}
-        </span>
-        {/* Balances the traffic lights so the title sits centred. */}
-        <span aria-hidden className="w-[52px] shrink-0" />
-      </div>
+      {sidebarChrome ? (
+        <>
+          {/* No title bar: the app fills the window and picks up the drag
+              region itself through useWindowDrag. */}
+          <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+          {/* Above the app, so the lights stay clickable over the sidebar. */}
+          <div
+            className="absolute z-20"
+            style={{
+              left: "var(--traffic-inset-unified)",
+              top: "var(--traffic-inset-unified)",
+            }}
+          >
+            <TrafficLights
+              focused={focused}
+              onClose={() => close(win.id)}
+              onMinimise={handleMinimise}
+              onZoom={() => toggleZoom(win.id)}
+              zoomDisabled={!win.resizable}
+            />
+          </div>
+        </>
+      ) : (
+        <>
+          <div
+            onPointerDown={startDrag}
+            onDoubleClick={() => toggleZoom(win.id)}
+            className="flex shrink-0 cursor-default items-center gap-3 border-b backdrop-blur-xl"
+            style={{
+              height: "var(--titlebar-height)",
+              paddingLeft: "var(--traffic-inset)",
+              paddingRight: "var(--traffic-inset)",
+              borderColor: "var(--window-border)",
+              background: "var(--titlebar)",
+            }}
+          >
+            <TrafficLights
+              focused={focused}
+              onClose={() => close(win.id)}
+              onMinimise={handleMinimise}
+              onZoom={() => toggleZoom(win.id)}
+              zoomDisabled={!win.resizable}
+            />
+            <span
+              className={`pointer-events-none flex-1 truncate text-center text-sm font-semibold ${
+                focused ? "text-foreground" : "text-foreground-muted"
+              }`}
+            >
+              {win.title}
+            </span>
+            {/* Balances the traffic lights so the title sits centred. */}
+            <span aria-hidden className="w-[52px] shrink-0" />
+          </div>
 
-      <div className="min-h-0 flex-1 overflow-auto">{children}</div>
+          <div className="min-h-0 flex-1 overflow-auto">{children}</div>
+        </>
+      )}
 
       {win.resizable &&
         !win.zoomed &&
@@ -209,6 +278,7 @@ export function Window({ window: win, zIndex, focused, children }: Props) {
           />
         ))}
     </motion.div>
+    </WindowDragContext.Provider>
   );
 }
 

@@ -7,8 +7,10 @@ import {
   Search as SearchGlyph,
 } from "@/components/icons/Glyphs";
 import { FOLDER_LABELS, type Folder } from "@/lib/schema";
-import { CoverPreview } from "@/components/media/CoverPreview";
 import { FOLDER_ORDER, type OSProject } from "@/lib/osData";
+import { useWindowDrag } from "@/components/window/Window";
+import { AppIcon, FOLDER_TONES } from "@/components/icons/AppIcon";
+import { CoverPreview } from "@/components/media/CoverPreview";
 import { formatYearRange, formatStatus } from "@/lib/projectFacts";
 
 type ViewMode = "icon" | "list" | "gallery";
@@ -126,6 +128,9 @@ export function Finder({
     return () => el.removeEventListener("keydown", onKeyDown);
   }, [selectedProject, onQuickLook]);
 
+  // Null on the phone and tablet, where Finder is not in a window.
+  const drag = useWindowDrag() ?? {};
+
   const locationLabel =
     location.kind === "folder"
       ? FOLDER_LABELS[location.folder]
@@ -136,92 +141,112 @@ export function Finder({
           : "Awarded";
 
   return (
-    <div ref={surfaceRef} tabIndex={-1} className="flex h-full min-h-0 flex-col outline-none">
+    // The kit's `#01 Window Frame/Active/Sidebar`. The sidebar runs the full
+    // height of the window and carries its left corners; the toolbar, its rule
+    // and the path bar all live in the content column beside it. There is no
+    // title bar, and the traffic lights sit on the sidebar, drawn by Window.
+    <div ref={surfaceRef} tabIndex={-1} className="flex h-full min-h-0 outline-none">
       <div
-        className="flex shrink-0 items-center gap-3 border-b px-3"
+        className="flex shrink-0 flex-col backdrop-blur-2xl"
         style={{
-          height: "var(--toolbar-height)",
-          borderColor: "var(--window-border)",
-          background: "var(--titlebar)",
+          width: "var(--sidebar-width)",
+          background: "var(--sidebar-tint)",
+          borderTopLeftRadius: "var(--window-radius)",
+          borderBottomLeftRadius: "var(--window-radius)",
         }}
       >
+        {/* The traffic lights' strip. Nothing else may sit here, and the rows
+            below scroll under it rather than through it. It drags the window,
+            as the empty top of a real sidebar does. */}
         <div
-          role="radiogroup"
-          aria-label="View as"
-          className="flex overflow-hidden rounded-md border border-[var(--window-border)]"
-        >
-          {VIEW_MODES.map((mode) => (
-            <button
-              key={mode.id}
-              type="button"
-              role="radio"
-              aria-checked={view === mode.id}
-              onClick={() => setView(mode.id)}
-              className={`flex h-[22px] items-center px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
-                view === mode.id
-                  ? "bg-accent text-[var(--accent-contrast)]"
-                  : "bg-transparent hover:bg-black/5 dark:hover:bg-white/10"
-              }`}
-            >
-              {mode.label}
-            </button>
+          aria-hidden
+          data-sidebar-reserve
+          className="shrink-0 cursor-default"
+          style={{ height: "var(--sidebar-top-reserve)" }}
+          {...drag}
+        />
+        <nav aria-label="Places" className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+        <SidebarGroup label="Favourites">
+          {(
+            [
+              { id: "all", label: "All Work" },
+              { id: "recents", label: "Recents" },
+              { id: "awarded", label: "Awarded" },
+            ] as const
+          ).map((fav) => (
+            <SidebarItem
+              key={fav.id}
+              label={fav.label}
+              active={location.kind === "favourite" && location.id === fav.id}
+              onClick={() => setLocation({ kind: "favourite", id: fav.id })}
+            />
           ))}
-        </div>
+        </SidebarGroup>
 
-        <label
-          className="ml-auto flex items-center gap-1.5 rounded-md border border-[var(--window-border)] bg-surface px-2"
-          style={{ height: "var(--toolbar-search-height)" }}
-        >
-          <SearchGlyph size={12} />
-          <span className="sr-only">Search work</span>
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search title, tools, role"
-            className="w-44 bg-transparent text-xs outline-none placeholder:text-foreground-muted"
-          />
-        </label>
+        <SidebarGroup label="Folders">
+          {FOLDER_ORDER.map((folder) => (
+            <SidebarItem
+              key={folder}
+              label={FOLDER_LABELS[folder]}
+              folder
+              active={location.kind === "folder" && location.folder === folder}
+              onClick={() => setLocation({ kind: "folder", folder })}
+            />
+          ))}
+        </SidebarGroup>
+        </nav>
       </div>
 
-      <div className="flex min-h-0 flex-1">
-        <nav
-          aria-label="Places"
-          className="shrink-0 overflow-y-auto border-r p-2"
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* The toolbar is the window's drag region, the way it is in macOS.
+            A press on a control still reaches the control: a drag only begins
+            once the pointer actually moves. */}
+        <div
+          {...drag}
+          className="flex shrink-0 cursor-default items-center gap-3 border-b px-3"
           style={{
-            width: "var(--sidebar-width)",
+            height: "var(--toolbar-height)",
             borderColor: "var(--window-border)",
-            background: "var(--sidebar-tint)",
+            background: "var(--titlebar)",
           }}
         >
-          <SidebarGroup label="Favourites">
-            {(
-              [
-                { id: "all", label: "All Work" },
-                { id: "recents", label: "Recents" },
-                { id: "awarded", label: "Awarded" },
-              ] as const
-            ).map((fav) => (
-              <SidebarItem
-                key={fav.id}
-                label={fav.label}
-                active={location.kind === "favourite" && location.id === fav.id}
-                onClick={() => setLocation({ kind: "favourite", id: fav.id })}
-              />
+          <div
+            role="radiogroup"
+            aria-label="View as"
+            className="flex overflow-hidden rounded-md border border-[var(--window-border)]"
+          >
+            {VIEW_MODES.map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                role="radio"
+                aria-checked={view === mode.id}
+                onClick={() => setView(mode.id)}
+                className={`flex h-[22px] items-center px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+                  view === mode.id
+                    ? "bg-accent text-[var(--accent-contrast)]"
+                    : "bg-transparent hover:bg-black/5 dark:hover:bg-white/10"
+                }`}
+              >
+                {mode.label}
+              </button>
             ))}
-          </SidebarGroup>
+          </div>
 
-          <SidebarGroup label="Folders">
-            {FOLDER_ORDER.map((folder) => (
-              <SidebarItem
-                key={folder}
-                label={FOLDER_LABELS[folder]}
-                folder
-                active={location.kind === "folder" && location.folder === folder}
-                onClick={() => setLocation({ kind: "folder", folder })}
-              />
-            ))}
-          </SidebarGroup>
-        </nav>
+          <label
+            className="ml-auto flex items-center gap-1.5 rounded-md border border-[var(--window-border)] bg-surface px-2"
+            style={{ height: "var(--toolbar-search-height)" }}
+          >
+            <SearchGlyph size={12} />
+            <span className="sr-only">Search work</span>
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search title, tools, role"
+              className="w-44 bg-transparent text-xs outline-none placeholder:text-foreground-muted"
+            />
+          </label>
+        </div>
 
         <div className="min-h-0 flex-1 overflow-auto">
           {sorted.length === 0 ? (
@@ -260,26 +285,26 @@ export function Finder({
             />
           )}
         </div>
-      </div>
 
-      <div
-        className="flex shrink-0 items-center gap-1 border-t px-3 font-mono text-2xs text-foreground-muted"
-        style={{
-          height: "var(--path-bar-height)",
-          borderColor: "var(--window-border)",
-          background: "var(--titlebar)",
-        }}
-      >
-        <span>Rahatoon</span>
-        <span aria-hidden>›</span>
-        <span>{locationLabel}</span>
-        {selectedProject && (
-          <>
-            <span aria-hidden>›</span>
-            <span className="text-foreground">{selectedProject.title}</span>
-          </>
-        )}
-        <span className="ml-auto">{sorted.length} items</span>
+        <div
+          className="flex shrink-0 items-center gap-1 border-t px-3 font-mono text-2xs text-foreground-muted"
+          style={{
+            height: "var(--path-bar-height)",
+            borderColor: "var(--window-border)",
+            background: "var(--titlebar)",
+          }}
+        >
+          <span>Rahatoon</span>
+          <span aria-hidden>›</span>
+          <span>{locationLabel}</span>
+          {selectedProject && (
+            <>
+              <span aria-hidden>›</span>
+              <span className="text-foreground">{selectedProject.title}</span>
+            </>
+          )}
+          <span className="ml-auto">{sorted.length} items</span>
+        </div>
       </div>
     </div>
   );
@@ -355,9 +380,9 @@ function IconView({
               selected === project.slug ? "bg-accent/30" : "hover:bg-black/5 dark:hover:bg-white/10"
             }`}
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--window-border)] bg-surface-secondary">
-              <DocumentGlyph size={24} />
-            </span>
+            {/* The same document tile the desktop uses, tinted by folder, so a
+                project looks like itself wherever it appears. */}
+            <AppIcon name="case-studies" tone={FOLDER_TONES[project.folder]} size={48} />
             <span className="line-clamp-2 text-xs leading-tight">{project.title}</span>
           </button>
         </li>
@@ -500,14 +525,15 @@ function GalleryView({
               onDoubleClick={() => onOpen(project)}
               aria-current={project.slug === current.slug}
               title={project.title}
-              className={`flex h-12 w-16 items-center justify-center rounded border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              className={`h-12 w-16 overflow-hidden rounded border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 project.slug === current.slug
                   ? "border-accent ring-2 ring-accent"
                   : "border-[var(--window-border)]"
               }`}
-              style={{ background: "var(--surface-secondary)" }}
             >
-              <DocumentGlyph size={18} />
+              {/* A filmstrip of the covers themselves, which is what the
+                  gallery view is for. */}
+              <CoverPreview project={project} className="h-full w-full" sizes="64px" />
             </button>
           </li>
         ))}
