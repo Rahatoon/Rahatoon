@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useMotionValue, useReducedMotion } from "motion/react";
-import { FolderGlyph, DocumentGlyph } from "@/components/icons/Glyphs";
+import { AppIcon, FOLDER_TONES } from "@/components/icons/AppIcon";
 import { FOLDER_LABELS, type Folder } from "@/lib/schema";
 
 /** 96px column snap, from the spec. Rows are taller to fit the label. */
@@ -13,7 +13,15 @@ const RIGHT_INSET = 12;
 const BOTTOM_RESERVE = 120; // keeps the bottom row clear of the dock
 
 export type DesktopItem =
-  | { kind: "project"; id: string; slug: string; title: string; subtitle: string }
+  | {
+      kind: "project";
+      id: string;
+      slug: string;
+      title: string;
+      subtitle: string;
+      /** Tints the document icon, so the desktop is not one colour of paper. */
+      folder: Folder;
+    }
   | { kind: "folder"; id: string; folder: Folder; title: string; count: number };
 
 type Point = { x: number; y: number };
@@ -288,11 +296,13 @@ function DesktopIcon({
       transition={{ duration: reduceMotion ? 0.12 : 0.14 }}
       whileDrag={{ scale: reduceMotion ? 1 : 1.06, zIndex: 30 }}
     >
-      {/* Both the tile and the label flip with the theme: white on white was
-          illegible against the light wallpaper. */}
-      <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-black/10 bg-white/55 text-[#16303c] shadow-sm backdrop-blur-md dark:border-white/25 dark:bg-white/20 dark:text-white">
-        {item.kind === "folder" ? <FolderGlyph size={26} /> : <DocumentGlyph size={24} />}
-      </span>
+      {/* The label still flips with the theme: dark text on the light
+          wallpaper, white on the dark one. The icon carries its own tile. */}
+      <AppIcon
+        name={item.kind === "folder" ? "folder" : "case-studies"}
+        tone={FOLDER_TONES[item.folder]}
+        size={48}
+      />
       <span className="line-clamp-2 rounded px-1 text-2xs leading-tight text-[#12242e] [text-shadow:0_1px_2px_rgba(255,255,255,0.85)] dark:text-white dark:[text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
         {item.title}
       </span>

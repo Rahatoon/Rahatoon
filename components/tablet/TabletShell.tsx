@@ -9,14 +9,7 @@ import { AppContent, type AppSpec } from "@/components/apps/AppContent";
 import { QuickLook } from "@/components/apps/QuickLook";
 import { TimeMachine } from "@/components/apps/TimeMachine";
 import { Wallpaper } from "@/components/os/Wallpaper";
-import {
-  DocumentGlyph,
-  FolderGlyph,
-  NotesGlyph,
-  TerminalGlyph,
-  TimeMachineGlyph,
-  FinderGlyph,
-} from "@/components/icons/Glyphs";
+import { AppIcon, FOLDER_TONES, type AppIconName } from "@/components/icons/AppIcon";
 import { FOLDER_LABELS } from "@/lib/schema";
 import { FOLDER_ORDER, type OSProject } from "@/lib/osData";
 import { useWindowManager } from "@/lib/useWindowManager";
@@ -33,7 +26,8 @@ type HomeIcon = {
   /** Either an app to launch, or a custom action such as Time Machine. */
   spec?: AppSpec;
   action?: () => void;
-  Glyph: (props: { size?: number; className?: string }) => React.ReactElement;
+  icon: AppIconName;
+  tone?: [string, string];
 };
 
 /** Where an app was launched from, so it can zoom back into its icon. */
@@ -66,7 +60,8 @@ export function TabletShell({ projects, aboutHtml }: Props) {
     const folders: HomeIcon[] = FOLDER_ORDER.map((folder) => ({
       id: `folder:${folder}`,
       label: FOLDER_LABELS[folder],
-      Glyph: FolderGlyph,
+      icon: "folder" as const,
+      tone: FOLDER_TONES[folder],
       spec: {
         appId: "finder",
         title: FOLDER_LABELS[folder],
@@ -79,25 +74,25 @@ export function TabletShell({ projects, aboutHtml }: Props) {
       {
         id: "all-work",
         label: "All Work",
-        Glyph: FinderGlyph,
+        icon: "finder" as const,
         spec: { appId: "finder", title: "All Work" },
       },
       {
         id: "notes",
         label: "Notes",
-        Glyph: NotesGlyph,
+        icon: "notes" as const,
         spec: { appId: "notes", title: "Notes" },
       },
       {
         id: "terminal",
         label: "Terminal",
-        Glyph: TerminalGlyph,
+        icon: "terminal" as const,
         spec: { appId: "terminal", title: "Terminal" },
       },
       {
         id: "time-machine",
         label: "Time Machine",
-        Glyph: TimeMachineGlyph,
+        icon: "time-machine" as const,
         action: () => openTimeMachine(timeMachineTarget),
       },
     ];
@@ -105,10 +100,10 @@ export function TabletShell({ projects, aboutHtml }: Props) {
 
   const dockApps: TabletDockApp[] = useMemo(
     () => [
-      { id: "all-work", label: "All Work", Glyph: FinderGlyph, spec: { appId: "finder", title: "All Work" } },
-      { id: "case-studies", label: "Case Studies", Glyph: DocumentGlyph, spec: { appId: "finder", title: "Case Studies" } },
-      { id: "notes", label: "Notes", Glyph: NotesGlyph, spec: { appId: "notes", title: "Notes" } },
-      { id: "terminal", label: "Terminal", Glyph: TerminalGlyph, spec: { appId: "terminal", title: "Terminal" } },
+      { id: "all-work", label: "All Work", icon: "finder" as const, spec: { appId: "finder", title: "All Work" } },
+      { id: "case-studies", label: "Case Studies", icon: "case-studies" as const, spec: { appId: "finder", title: "Case Studies" } },
+      { id: "notes", label: "Notes", icon: "notes" as const, spec: { appId: "notes", title: "Notes" } },
+      { id: "terminal", label: "Terminal", icon: "terminal" as const, spec: { appId: "terminal", title: "Terminal" } },
     ],
     [],
   );
@@ -187,13 +182,8 @@ export function TabletShell({ projects, aboutHtml }: Props) {
                 }}
                 className="flex w-full flex-col items-center gap-1.5 rounded-2xl p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                {/* 22% corner radius squircle, and a 60px touch target. */}
-                <span
-                  className="flex h-[60px] w-[60px] items-center justify-center border border-white/25 bg-white/25 text-[#16303c] shadow-md backdrop-blur-md dark:bg-white/20 dark:text-white"
-                  style={{ borderRadius: "22%" }}
-                >
-                  <icon.Glyph size={28} />
-                </span>
+                {/* The icon draws its own squircle. 60px touch target. */}
+                <AppIcon name={icon.icon} tone={icon.tone} size={60} />
                 <span className="line-clamp-2 text-center text-2xs leading-tight text-[#12242e] [text-shadow:0_1px_2px_rgba(255,255,255,0.8)] dark:text-white dark:[text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
                   {icon.label}
                 </span>

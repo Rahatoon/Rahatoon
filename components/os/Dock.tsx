@@ -9,18 +9,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import {
-  FinderGlyph,
-  GitHubGlyph,
-  InstagramGlyph,
-  LinkedInGlyph,
-  MailGlyph,
-  NotesGlyph,
-  DocumentGlyph,
-  TerminalGlyph,
-  TimeMachineGlyph,
-  TrashGlyph,
-} from "@/components/icons/Glyphs";
+import { AppIcon, type AppIconName } from "@/components/icons/AppIcon";
 import { SOCIAL_LINKS, CONTACT_EMAIL } from "@/content/links";
 import { dockMagnification } from "@/lib/physics";
 
@@ -47,7 +36,7 @@ type DockEntry =
       kind: "app";
       id: DockAppId;
       label: string;
-      Glyph: (props: { size?: number; className?: string }) => React.ReactElement;
+      icon: AppIconName;
     }
   | {
       kind: "link";
@@ -55,28 +44,22 @@ type DockEntry =
       label: string;
       href: string;
       external?: boolean;
-      Glyph: (props: { size?: number; className?: string }) => React.ReactElement;
+      icon: AppIconName;
     };
 
-const SOCIAL_GLYPHS = {
-  instagram: InstagramGlyph,
-  linkedin: LinkedInGlyph,
-  github: GitHubGlyph,
-} as const;
-
 const ENTRIES: DockEntry[] = [
-  { kind: "app", id: "finder", label: "Finder", Glyph: FinderGlyph },
-  { kind: "app", id: "case-studies", label: "Case Studies", Glyph: DocumentGlyph },
-  { kind: "app", id: "notes", label: "Notes", Glyph: NotesGlyph },
-  { kind: "app", id: "time-machine", label: "Time Machine", Glyph: TimeMachineGlyph },
-  { kind: "app", id: "terminal", label: "Terminal", Glyph: TerminalGlyph },
+  { kind: "app", id: "finder", label: "Finder", icon: "finder" },
+  { kind: "app", id: "case-studies", label: "Case Studies", icon: "case-studies" },
+  { kind: "app", id: "notes", label: "Notes", icon: "notes" },
+  { kind: "app", id: "time-machine", label: "Time Machine", icon: "time-machine" },
+  { kind: "app", id: "terminal", label: "Terminal", icon: "terminal" },
   {
     kind: "link",
     id: "mail",
     label: "Mail",
     href: `mailto:${CONTACT_EMAIL}`,
     external: true,
-    Glyph: MailGlyph,
+    icon: "mail",
   },
   { kind: "separator" },
   // Each social icon links to the service it names, enforced in content/links.ts.
@@ -86,10 +69,10 @@ const ENTRIES: DockEntry[] = [
     label: link.label,
     href: link.url,
     external: true,
-    Glyph: SOCIAL_GLYPHS[link.id],
+    icon: link.id satisfies AppIconName,
   })),
   { kind: "separator" },
-  { kind: "app", id: "trash", label: "Trash", Glyph: TrashGlyph },
+  { kind: "app", id: "trash", label: "Trash", icon: "trash" },
 ];
 
 type Props = {
@@ -202,10 +185,7 @@ function DockItem({
 
   const smoothScale = useSpring(scale, { stiffness: 520, damping: 34, mass: 0.32 });
   const size = useTransform(smoothScale, (s) => BASE_SIZE * s);
-  // The glyph grows with its tile, as a real dock icon does.
-  const glyphSize = useTransform(smoothScale, (s) => 27 * s);
-
-  const { Glyph, label } = entry;
+  const { icon, label } = entry;
 
   const launch = () => {
     if (entry.kind !== "app") return;
@@ -219,8 +199,7 @@ function DockItem({
 
   const inner = (
     <motion.span
-      className="flex items-center justify-center text-foreground"
-      style={{ width: glyphSize, height: glyphSize }}
+      className="flex h-full w-full items-center justify-center"
       animate={bouncing ? { y: [0, -18, 0, -11, 0] } : { y: 0 }}
       transition={
         bouncing
@@ -228,12 +207,14 @@ function DockItem({
           : { duration: 0.15 }
       }
     >
-      <Glyph className="h-full w-full" />
+      <AppIcon name={icon} className="h-full w-full" />
     </motion.span>
   );
 
+  // No chiclet behind the icon any more: the icon carries its own tile, the
+  // way a dock icon does. The rounding here is only for the focus ring.
   const shared =
-    "group relative flex items-center justify-center rounded-xl border border-transparent bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent dark:bg-white/10";
+    "group relative flex items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
   return (
     <div ref={registerRef} className="flex flex-col items-center">

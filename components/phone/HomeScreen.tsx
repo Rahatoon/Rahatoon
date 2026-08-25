@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { PhoneIcon } from "./types";
+import { AppIcon } from "@/components/icons/AppIcon";
 
 type Props = {
   pages: PhoneIcon[][];
@@ -85,15 +86,10 @@ function IconButton({
 }) {
   const ref = useRef<HTMLButtonElement>(null);
 
-  const Glyph = icon.Glyph;
   const body = (
     <>
-      <span
-        className="flex h-[58px] w-[58px] items-center justify-center border border-white/25 bg-white/30 text-[#16303c] shadow-md backdrop-blur-md dark:bg-white/20 dark:text-white"
-        style={{ borderRadius: "22%" }}
-      >
-        <Glyph size={26} />
-      </span>
+      {/* The icon draws its own squircle, so there is no tile behind it. */}
+      <AppIcon name={icon.icon} tone={icon.tone} size={58} />
       {!hideLabel && (
         <span className="line-clamp-2 text-center text-2xs leading-tight text-[#12242e] [text-shadow:0_1px_2px_rgba(255,255,255,0.85)] dark:text-white dark:[text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
           {icon.label}

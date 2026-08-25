@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DocumentGlyph } from "@/components/icons/Glyphs";
+import { AppIcon } from "@/components/icons/AppIcon";
 import type { OSProject } from "@/lib/osData";
 import { getProjectFacts, formatYearRange } from "@/lib/projectFacts";
 
@@ -20,9 +20,7 @@ export function GetInfo({ project }: { project: OSProject }) {
   return (
     <div className="flex flex-col gap-3 px-4 py-4 text-foreground">
       <header className="flex flex-col items-center gap-2 border-b border-[var(--window-border)] pb-4 text-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--window-border)] bg-surface-secondary">
-          <DocumentGlyph size={30} />
-        </span>
+        <AppIcon name="case-studies" size={64} />
         <div>
           <p className="text-sm font-semibold">{project.title}</p>
           <p className="font-mono text-2xs text-foreground-muted">

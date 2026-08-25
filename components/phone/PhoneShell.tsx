@@ -14,20 +14,12 @@ import { Notes } from "@/components/apps/Notes";
 import { Terminal } from "@/components/apps/Terminal";
 import { TimeMachine } from "@/components/apps/TimeMachine";
 import { Wallpaper } from "@/components/os/Wallpaper";
-import {
-  DocumentGlyph,
-  FinderGlyph,
-  FolderGlyph,
-  MailGlyph,
-  NotesGlyph,
-  TerminalGlyph,
-  TimeMachineGlyph,
-} from "@/components/icons/Glyphs";
 import { FOLDER_LABELS, type Folder } from "@/lib/schema";
 import { FOLDER_ORDER, type OSProject } from "@/lib/osData";
 import { CONTACT_EMAIL } from "@/content/links";
 import { useWindowManager } from "@/lib/useWindowManager";
 import { iosSpringboardTransition } from "@/lib/physics";
+import { FOLDER_TONES } from "@/components/icons/AppIcon";
 
 type Props = {
   projects: OSProject[];
@@ -71,7 +63,8 @@ export function PhoneShell({ projects, aboutHtml }: Props) {
     const folders: PhoneIcon[] = FOLDER_ORDER.map((folder) => ({
       id: `folder:${folder}`,
       label: FOLDER_LABELS[folder],
-      Glyph: FolderGlyph,
+      icon: "folder" as const,
+      tone: FOLDER_TONES[folder],
       spec: { appId: "finder", title: FOLDER_LABELS[folder], payload: { folder } },
     }));
 
@@ -79,22 +72,22 @@ export function PhoneShell({ projects, aboutHtml }: Props) {
       {
         id: "notes",
         label: "Notes",
-        Glyph: NotesGlyph,
+        icon: "notes" as const,
         spec: { appId: "notes", title: "Notes" },
       },
       {
         id: "terminal",
         label: "Terminal",
-        Glyph: TerminalGlyph,
+        icon: "terminal" as const,
         spec: { appId: "terminal", title: "Terminal" },
       },
       {
         id: "time-machine",
         label: "Time Machine",
-        Glyph: TimeMachineGlyph,
+        icon: "time-machine" as const,
         action: () => openTimeMachine(timeMachineTarget),
       },
-      { id: "cv", label: "CV", Glyph: DocumentGlyph, href: "/cv" },
+      { id: "cv", label: "CV", icon: "case-studies" as const, href: "/cv" },
     ];
 
     return [folders, utilities];
@@ -105,25 +98,25 @@ export function PhoneShell({ projects, aboutHtml }: Props) {
       {
         id: "finder",
         label: "Finder",
-        Glyph: FinderGlyph,
+        icon: "finder" as const,
         spec: { appId: "finder", title: "All Work" },
       },
       {
         id: "case-studies",
         label: "Case Studies",
-        Glyph: DocumentGlyph,
+        icon: "case-studies" as const,
         spec: { appId: "finder", title: "Case Studies" },
       },
       {
         id: "notes-dock",
         label: "Notes",
-        Glyph: NotesGlyph,
+        icon: "notes" as const,
         spec: { appId: "notes", title: "Notes" },
       },
       {
         id: "contact",
         label: "Contact",
-        Glyph: MailGlyph,
+        icon: "mail" as const,
         href: `mailto:${CONTACT_EMAIL}`,
       },
     ],

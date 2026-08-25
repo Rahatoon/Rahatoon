@@ -47,6 +47,7 @@ export function Desktop({ projects, aboutHtml }: Props) {
         slug: project.slug,
         title: project.title,
         subtitle: project.subtitle,
+        folder: project.folder,
       }));
 
     const folders = FOLDER_ORDER.map((folder) =>

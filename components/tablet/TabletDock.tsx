@@ -2,12 +2,13 @@
 
 import { useRef, useState } from "react";
 import type { AppSpec } from "@/components/apps/AppContent";
+import { AppIcon, type AppIconName } from "@/components/icons/AppIcon";
 
 export type TabletDockApp = {
   id: string;
   label: string;
   spec: AppSpec;
-  Glyph: (props: { size?: number; className?: string }) => React.ReactElement;
+  icon: AppIconName;
 };
 
 type Props = {
@@ -81,17 +82,16 @@ export function TabletDock({ apps, onLaunch, onDropRight, registerRect }: Props)
                 }}
                 aria-label={app.label}
                 // 44px minimum touch target throughout the tablet shell.
-                className={`flex items-center justify-center border border-white/25 bg-white/25 text-[#16303c] shadow-sm backdrop-blur-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:bg-white/20 dark:text-white ${
+                className={`flex items-center justify-center rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   draggingId === app.id ? "scale-110 opacity-80" : ""
                 }`}
                 style={{
                   width: "var(--ipad-dock-tile)",
                   height: "var(--ipad-dock-tile)",
-                  borderRadius: "22%",
                   touchAction: "none",
                 }}
               >
-                <app.Glyph size={28} />
+                <AppIcon name={app.icon} className="h-full w-full" />
               </button>
             </li>
           ))}
