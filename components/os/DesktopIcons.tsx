@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useMotionValue, useReducedMotion } from "motion/react";
-import { AppIcon, FOLDER_TONES } from "@/components/icons/AppIcon";
+import { FOLDER_TONES } from "@/components/icons/AppIcon";
+import { FileIcon } from "@/components/icons/FileIcon";
 import { FOLDER_LABELS, type Folder } from "@/lib/schema";
 
 /** 96px column snap, from the spec. Rows are taller to fit the label. */
@@ -298,8 +299,9 @@ function DesktopIcon({
     >
       {/* The label still flips with the theme: dark text on the light
           wallpaper, white on the dark one. The icon carries its own tile. */}
-      <AppIcon
-        name={item.kind === "folder" ? "folder" : "case-studies"}
+      {/* Files and folders, not app tiles. The desktop holds documents. */}
+      <FileIcon
+        kind={item.kind === "folder" ? "folder" : "document"}
         tone={FOLDER_TONES[item.folder]}
         size={48}
       />

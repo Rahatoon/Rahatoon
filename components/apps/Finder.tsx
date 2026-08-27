@@ -9,7 +9,8 @@ import {
 import { FOLDER_LABELS, type Folder } from "@/lib/schema";
 import { FOLDER_ORDER, type OSProject } from "@/lib/osData";
 import { useWindowDrag } from "@/components/window/Window";
-import { AppIcon, FOLDER_TONES } from "@/components/icons/AppIcon";
+import { FOLDER_TONES } from "@/components/icons/AppIcon";
+import { FileIcon } from "@/components/icons/FileIcon";
 import { CoverPreview } from "@/components/media/CoverPreview";
 import { formatYearRange, formatStatus } from "@/lib/projectFacts";
 
@@ -189,6 +190,7 @@ export function Finder({
               key={folder}
               label={FOLDER_LABELS[folder]}
               folder
+              tint={FOLDER_TONES[folder][1]}
               active={location.kind === "folder" && location.folder === folder}
               onClick={() => setLocation({ kind: "folder", folder })}
             />
@@ -325,11 +327,14 @@ function SidebarItem({
   label,
   active,
   folder,
+  tint = "var(--color-accent)",
   onClick,
 }: {
   label: string;
   active: boolean;
   folder?: boolean;
+  /** The category's colour, so the sidebar matches the desktop. */
+  tint?: string;
   onClick: () => void;
 }) {
   return (
@@ -343,7 +348,9 @@ function SidebarItem({
           active ? "bg-accent text-[var(--accent-contrast)]" : "hover:bg-black/5 dark:hover:bg-white/10"
         }`}
       >
-        {folder ? <FolderGlyph size={15} /> : <DocumentGlyph size={15} />}
+        <span style={{ color: active ? "var(--accent-contrast)" : tint }}>
+          {folder ? <FolderGlyph size={15} /> : <DocumentGlyph size={15} />}
+        </span>
         <span className="truncate">{label}</span>
       </button>
     </li>
@@ -380,9 +387,9 @@ function IconView({
               selected === project.slug ? "bg-accent/30" : "hover:bg-black/5 dark:hover:bg-white/10"
             }`}
           >
-            {/* The same document tile the desktop uses, tinted by folder, so a
+            {/* The same document icon the desktop uses, tinted by folder, so a
                 project looks like itself wherever it appears. */}
-            <AppIcon name="case-studies" tone={FOLDER_TONES[project.folder]} size={48} />
+            <FileIcon kind="document" tone={FOLDER_TONES[project.folder]} size={48} />
             <span className="line-clamp-2 text-xs leading-tight">{project.title}</span>
           </button>
         </li>

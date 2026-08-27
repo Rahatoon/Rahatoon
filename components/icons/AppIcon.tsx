@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import type { Folder } from "@/lib/schema";
 
 /**
  * Dock and home screen icons.
@@ -52,7 +53,7 @@ const TILES: Record<AppIconName, [string, string]> = {
  * Folders get their own hue so a home screen of six of them is scannable at a
  * glance instead of six identical tiles. Keyed by folder id from lib/schema.
  */
-export const FOLDER_TONES: Record<string, [string, string]> = {
+export const FOLDER_TONES: Record<Folder, [string, string]> = {
   immersive: ["#B79BFF", "#6A43D6"],
   coding: ["#7FE08A", "#1E9A4E"],
   brand: ["#FFA08A", "#DD4F38"],
