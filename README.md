@@ -8,13 +8,13 @@ The site is an operating system simulation. On desktop it is macOS Big Sur, on t
 
 ## Status
 
-**Phase 1 of 10 complete: scaffold.** Content pipeline, schema, design tokens and placeholder content are in place and validated. There is no interface yet; `/` renders a plain index proving the content resolves.
+**Phases 1 and 2 of 10 complete.** The content pipeline and the document routes are done. `/work/[slug]`, `/work`, `/certificates` and `/cv` are prerendered as static HTML, render fully with JavaScript disabled, and print cleanly. There is no operating system chrome yet; `/` still renders a plain index.
 
 | Phase | | |
 | --- | --- | --- |
 | 1 | Scaffold | done |
-| 2 | Static routes, `/work/[slug]`, `/certificates`, `/cv` | next |
-| 3 | Desktop shell, wallpaper, menu bar, dock, desktop icons | |
+| 2 | Static routes, `/work/[slug]`, `/certificates`, `/cv` | done |
+| 3 | Desktop shell, wallpaper, menu bar, dock, desktop icons | next |
 | 4 | Window system | |
 | 5 | Finder, case study viewer, Get Info, Quick Look, Notes | |
 | 6 | Calendar, Settings, Mail, Certificates, Terminal, About This Mac | |
@@ -83,6 +83,19 @@ content/
 ```
 
 Everything the visitor sees is editable from `content/` or from System Settings. If changing something requires editing a component, that is a bug in the architecture.
+
+## Routes
+
+| Route | What it is |
+| --- | --- |
+| `/` | The operating system shell. Phase 3 onwards. |
+| `/work` | Every project, grouped by folder. |
+| `/work/[slug]` | One case study: Get Info, the written body, the gallery and the iteration history. |
+| `/certificates` | Certificates grouped by category, newest first. |
+| `/cv` | The printable CV. |
+| `/sitemap.xml`, `/robots.txt` | Generated from the manifest. |
+
+Everything under `/work`, `/certificates` and `/cv` lives in the `(document)` route group. Nothing in that subtree ships a client component apart from the CV print button, so those pages work from a search result, with scripting off, and on paper. The URLs are unaffected by the group.
 
 ## Design tokens
 

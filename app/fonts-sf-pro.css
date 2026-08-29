@@ -1,0 +1,70 @@
+/* ------------------------------------------------------------------
+   SF Pro, bundled.
+
+   Not imported by default: the woff2 files are not in this repository
+   (SF Pro is Apple's typeface and is not redistributed here), and
+   pointing @font-face at files that are absent costs every visitor a
+   failed request.
+
+   To bundle it: download SF Pro from https://developer.apple.com/fonts/,
+   convert the Text and Display cuts to woff2, drop them into
+   /public/fonts with the filenames below, then uncomment the single
+   @import line for this file at the top of app/fonts.css.
+   ------------------------------------------------------------------ */
+
+@font-face {
+  font-family: "SF Pro Text";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("SF Pro Text Regular"), local("SFProText-Regular"),
+    url("/fonts/SF-Pro-Text-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "SF Pro Text";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: local("SF Pro Text Medium"), local("SFProText-Medium"),
+    url("/fonts/SF-Pro-Text-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "SF Pro Text";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local("SF Pro Text Semibold"), local("SFProText-Semibold"),
+    url("/fonts/SF-Pro-Text-Semibold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "SF Pro Text";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local("SF Pro Text Bold"), local("SFProText-Bold"),
+    url("/fonts/SF-Pro-Text-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "SF Pro Display";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("SF Pro Display Regular"), local("SFProDisplay-Regular"),
+    url("/fonts/SF-Pro-Display-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "SF Pro Display";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local("SF Pro Display Semibold"), local("SFProDisplay-Semibold"),
+    url("/fonts/SF-Pro-Display-Semibold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "SF Pro Display";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local("SF Pro Display Bold"), local("SFProDisplay-Bold"),
+    url("/fonts/SF-Pro-Display-Bold.woff2") format("woff2");
+}

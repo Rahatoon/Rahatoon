@@ -1,0 +1,882 @@
+/* ==================================================================
+   Document routes: /work/[slug], /certificates, /cv.
+
+   No operating system chrome. These are the pages that have to work
+   from a search result, with JavaScript disabled, and on paper. They
+   read the same design tokens as the shell so the two never drift,
+   but they are laid out as documents rather than as windows.
+   ================================================================== */
+
+.doc {
+  --doc-measure: 68ch;
+  --doc-wide: 1120px;
+  --doc-gutter: clamp(20px, 5vw, 48px);
+
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--content-bg);
+  color: var(--text-primary);
+}
+
+.doc-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px var(--doc-gutter);
+  border-bottom: 1px solid var(--separator);
+  background: color-mix(in srgb, var(--content-bg) 88%, transparent);
+  backdrop-filter: saturate(var(--saturate-vibrancy)) blur(var(--blur-window));
+  -webkit-backdrop-filter: saturate(var(--saturate-vibrancy)) blur(var(--blur-window));
+}
+
+.doc-wordmark {
+  font-family: var(--font-display);
+  font-size: var(--text-title-3);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.doc-nav {
+  display: flex;
+  gap: 20px;
+  font-size: var(--text-base);
+}
+
+.doc-nav a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 1.5px solid transparent;
+}
+
+.doc-nav a:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent);
+}
+
+.doc-nav a[aria-current="page"] {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent);
+}
+
+.doc-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--doc-wide);
+  margin: 0 auto;
+  padding: clamp(32px, 6vw, 72px) var(--doc-gutter) 96px;
+}
+
+.doc-footer {
+  border-top: 1px solid var(--separator);
+  padding: 28px var(--doc-gutter) 40px;
+  font-size: var(--text-caption);
+  color: var(--text-secondary);
+}
+
+.doc-footer > div {
+  max-width: var(--doc-wide);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  justify-content: space-between;
+}
+
+.doc-footer a {
+  color: inherit;
+}
+
+.doc-attribution {
+  max-width: 62ch;
+  margin-top: 18px;
+  color: var(--text-tertiary);
+  line-height: 1.5;
+}
+
+/* ---------- Page furniture ---------- */
+
+.doc-eyebrow {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 10px;
+}
+
+.doc-title {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5.2vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.doc-standfirst {
+  font-size: clamp(17px, 2.4vw, 22px);
+  line-height: 1.45;
+  color: var(--text-secondary);
+  max-width: 46ch;
+  margin: 14px 0 0;
+  text-wrap: pretty;
+}
+
+.doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+}
+
+.doc-meta > div {
+  display: flex;
+  gap: 6px;
+}
+
+.doc-meta dd {
+  margin: 0;
+}
+
+.doc-meta dt {
+  color: var(--text-tertiary);
+}
+
+.doc-rule {
+  border: 0;
+  border-top: 1px solid var(--separator);
+  margin: clamp(36px, 6vw, 64px) 0;
+}
+
+.doc-section-title {
+  font-family: var(--font-display);
+  font-size: var(--text-title-2);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 18px;
+}
+
+/* ---------- Prose ---------- */
+
+.prose {
+  max-width: var(--doc-measure);
+  font-size: var(--text-body);
+  line-height: 1.62;
+}
+
+.prose > * + * {
+  margin-top: 1em;
+}
+
+.prose h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-title-2);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin-top: 1.9em;
+  margin-bottom: 0.5em;
+  scroll-margin-top: 80px;
+}
+
+.prose h3 {
+  font-size: var(--text-title-3);
+  font-weight: 600;
+  margin-top: 1.6em;
+  margin-bottom: 0.4em;
+}
+
+.prose h2:first-child,
+.prose h3:first-child {
+  margin-top: 0;
+}
+
+.prose a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+
+/* Tailwind's preflight removes list markers globally. Put them back
+   where the content is genuinely a list. */
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: 0.35em;
+}
+
+.prose blockquote {
+  margin-left: 0;
+  padding-left: 1.1em;
+  border-left: 2px solid var(--accent);
+  color: var(--text-secondary);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--control-bg-subdued);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 14px 16px;
+  border-radius: var(--control-radius-large);
+  background: var(--content-bg-alt);
+  border: 1px solid var(--separator);
+}
+
+.prose pre code {
+  background: none;
+  padding: 0;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--media-radius-large);
+}
+
+/* ---------- Cover ---------- */
+
+.doc-cover {
+  margin: clamp(28px, 5vw, 48px) 0 0;
+  border-radius: var(--media-radius-large);
+  overflow: hidden;
+  background: var(--content-bg-alt);
+}
+
+.doc-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Get Info, rendered as a document table ---------- */
+
+.info-grid {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.info-grid dt {
+  padding: 10px 20px 10px 0;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--separator);
+}
+
+.info-grid dd {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--separator);
+  line-height: 1.5;
+}
+
+.info-grid dt:first-of-type,
+.info-grid dt:first-of-type + dd {
+  border-top: 0;
+}
+
+/* Two columns leave the values about 200px on a phone, which turns
+   every row into a ragged stack. Below that, label over value. */
+@media (max-width: 560px) {
+  .info-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .info-grid dt {
+    padding: 12px 0 0;
+    font-size: var(--text-caption);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-tertiary);
+  }
+
+  .info-grid dd {
+    padding: 2px 0 12px;
+    border-top: 0;
+  }
+}
+
+/* The contribution row carries the answer to "what did she actually
+   do", which is the whole reason this panel exists. */
+.info-grid .info-emphasis {
+  font-weight: 500;
+}
+
+.pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--control-bg-subdued);
+  border: 1px solid var(--separator);
+  font-size: var(--text-caption);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.outcome-list {
+  margin: 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.outcome-list li + li {
+  margin-top: 0.35em;
+}
+
+/* ---------- Gallery ---------- */
+
+.gallery-single figure,
+.gallery-row figure,
+.gallery-masonry figure {
+  margin: 0;
+}
+
+.gallery-single {
+  display: block;
+}
+
+/* One column on a phone, the intended count from --cols above it.
+   The counts come from the item count, per spec section 5. */
+.gallery-row {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gallery-masonry {
+  columns: 1;
+  column-gap: 20px;
+  orphans: 1;
+  widows: 1;
+}
+
+@media (min-width: 640px) {
+  .gallery-row {
+    grid-template-columns: repeat(var(--cols-sm, 2), minmax(0, 1fr));
+  }
+
+  .gallery-masonry {
+    columns: var(--cols-sm, 2);
+  }
+}
+
+@media (min-width: 1000px) {
+  .gallery-row {
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  }
+
+  .gallery-masonry {
+    columns: var(--cols, 2);
+  }
+}
+
+.gallery-masonry > figure {
+  break-inside: avoid;
+  margin-bottom: 20px;
+}
+
+/* Spec section 5: an item with span 2 breaks out to full width
+   wherever it falls. In a multi-column flow that is column-span. */
+.gallery-masonry > .gallery-span {
+  column-span: all;
+  margin-bottom: 20px;
+}
+
+.gallery-media {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--media-radius-large);
+  background: var(--content-bg-alt);
+}
+
+figcaption {
+  margin-top: 8px;
+  font-size: var(--text-caption);
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.gallery-more {
+  margin-top: 8px;
+}
+
+.gallery-more > summary {
+  display: inline-block;
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: var(--control-radius);
+  border: 1px solid var(--border-hairline);
+  background: var(--control-bg-subdued);
+  font-size: var(--text-base);
+  color: var(--text-primary);
+  list-style: none;
+}
+
+.gallery-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.gallery-more[open] > summary {
+  margin-bottom: 20px;
+}
+
+.gallery-more > summary:hover {
+  background: var(--fill-hover);
+}
+
+/* ---------- Iterations ---------- */
+
+.iteration-list {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.iteration {
+  border: 1px solid var(--separator);
+  border-radius: var(--control-radius-large);
+  overflow: hidden;
+  background: var(--content-bg-alt);
+  break-inside: avoid;
+}
+
+.iteration img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.iteration-body {
+  padding: 12px 14px 14px;
+}
+
+.iteration-head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.iteration-label {
+  font-weight: 600;
+  font-size: var(--text-base);
+}
+
+.iteration-date {
+  font-size: var(--text-caption);
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.iteration-note {
+  margin: 6px 0 10px;
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  border: 1px solid;
+}
+
+.tag-kept {
+  color: #2f7d32;
+  border-color: color-mix(in srgb, #62ba46 45%, transparent);
+  background: color-mix(in srgb, #62ba46 14%, transparent);
+}
+
+.tag-abandoned {
+  color: #b23b3f;
+  border-color: color-mix(in srgb, #e0383e 45%, transparent);
+  background: color-mix(in srgb, #e0383e 12%, transparent);
+}
+
+.tag-rebuilt {
+  color: #a86412;
+  border-color: color-mix(in srgb, #f7821b 45%, transparent);
+  background: color-mix(in srgb, #f7821b 14%, transparent);
+}
+
+:root[data-appearance="dark"] .tag-kept { color: #86d46c; }
+:root[data-appearance="dark"] .tag-abandoned { color: #ff8a8e; }
+:root[data-appearance="dark"] .tag-rebuilt { color: #f7b25e; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .tag-kept { color: #86d46c; }
+  :root:not([data-appearance="light"]) .tag-abandoned { color: #ff8a8e; }
+  :root:not([data-appearance="light"]) .tag-rebuilt { color: #f7b25e; }
+}
+
+/* ---------- Index and card grids ---------- */
+
+.card-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--media-radius-large);
+  text-decoration: none;
+  color: inherit;
+  break-inside: avoid;
+}
+
+.card-thumb {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--media-radius-large);
+  background: var(--content-bg-alt);
+  border: 1px solid var(--separator);
+}
+
+.card-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-title {
+  margin: 10px 0 2px;
+  font-size: var(--text-title-3);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.card-sub {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.card-foot {
+  margin-top: 8px;
+  font-size: var(--text-caption);
+  color: var(--text-tertiary);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+a.card:hover .card-title {
+  color: var(--accent);
+}
+
+a.card:hover .card-thumb {
+  border-color: var(--accent);
+}
+
+.folder-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: var(--text-title-2);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.folder-heading img {
+  width: 26px;
+  height: 26px;
+}
+
+.folder-note {
+  margin: -8px 0 18px;
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+}
+
+.empty-state {
+  padding: 40px 0;
+  color: var(--text-tertiary);
+  font-size: var(--text-body);
+}
+
+/* ---------- CV ---------- */
+
+.cv-columns {
+  display: grid;
+  gap: clamp(24px, 5vw, 56px);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  .cv-columns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.cv-entry {
+  padding: 16px 0;
+  border-top: 1px solid var(--separator);
+  break-inside: avoid;
+}
+
+.cv-entry:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.cv-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.cv-entry-title {
+  margin: 0;
+  font-size: var(--text-title-3);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cv-entry-org {
+  margin: 2px 0 0;
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+}
+
+.cv-dates {
+  font-size: var(--text-caption);
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cv-bullets {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+  list-style: disc;
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.cv-bullets li + li {
+  margin-top: 0.3em;
+}
+
+.cv-aside-block + .cv-aside-block {
+  margin-top: 28px;
+}
+
+.cv-aside-title {
+  margin: 0 0 8px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.cv-contact {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+
+.cv-contact a {
+  color: var(--accent);
+}
+
+/* ---------- Controls ---------- */
+
+.print-button {
+  font: inherit;
+  padding: 7px 16px;
+  border-radius: var(--control-radius);
+  border: 1px solid var(--border-hairline);
+  background: var(--control-bg-subdued);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.print-button:hover {
+  background: var(--fill-hover);
+}
+
+/* ---------- Certificates ---------- */
+
+.cert {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--separator);
+  border-radius: var(--control-radius-large);
+  background: var(--content-bg-alt);
+  break-inside: avoid;
+}
+
+.cert-title {
+  margin: 0;
+  font-size: var(--text-title-3);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cert-issuer {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+}
+
+.cert-dates {
+  font-size: var(--text-caption);
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.cert-desc {
+  margin: 4px 0 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+
+.cert-actions {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  gap: 14px;
+  font-size: var(--text-base);
+}
+
+.cert-actions a {
+  color: var(--accent);
+}
+
+/* ---------- Print ----------
+   Cmd+P has to produce something you would hand to an assessor. */
+
+@media print {
+  /* The attribute selector is what System Settings stamps on the root,
+     so a bare :root here would lose to it. */
+  :root,
+  :root[data-accent],
+  :root[data-appearance] {
+    --text-primary: #000;
+    --text-secondary: #333;
+    --text-tertiary: #555;
+    --separator: #ccc;
+    --accent: #000;
+    --content-bg: #fff;
+    --content-bg-alt: #fff;
+    color-scheme: light;
+  }
+
+  .doc {
+    background: #fff;
+  }
+
+  .doc-header,
+  .doc-footer a,
+  .gallery-more > summary,
+  .print-hide {
+    display: none !important;
+  }
+
+  .doc-main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .doc-cover,
+  .gallery-masonry,
+  .gallery-row,
+  .iteration-list,
+  .card-grid {
+    break-inside: auto;
+  }
+
+  figure,
+  .iteration,
+  .cv-entry,
+  .cert,
+  .card {
+    break-inside: avoid;
+  }
+
+  .prose h2,
+  .doc-section-title,
+  .folder-heading {
+    break-after: avoid;
+  }
+
+  /* Paper has no hyperlinks, so print the destination. Not on the CV
+     contact block, where the link text is already the URL. */
+  .prose a[href^="http"]::after,
+  .cert-actions a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    color: #555;
+    word-break: break-all;
+  }
+
+  /* The gallery expander cannot be opened by CSS, so reveal its
+     contents directly: on paper there is nothing to expand into. */
+  .gallery-more > *:not(summary) {
+    display: block !important;
+  }
+}

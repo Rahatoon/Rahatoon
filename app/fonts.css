@@ -1,74 +1,65 @@
 /* ------------------------------------------------------------------
    Typeface stack.
 
-   SF Pro is Apple's typeface and is NOT redistributed in this repo.
-   Download "SF Pro" from https://developer.apple.com/fonts/, convert the
-   Text and Display cuts to woff2, and drop them into /public/fonts as:
+   SF Pro is Apple's typeface and is NOT redistributed in this repo. The
+   local() lookups below pick up the system copy on macOS, which is
+   where the interface most needs to be indistinguishable from the real
+   thing. Everyone else falls through to Inter, which is bundled.
 
-     SF-Pro-Text-Regular.woff2   SF-Pro-Display-Regular.woff2
-     SF-Pro-Text-Medium.woff2    SF-Pro-Display-Medium.woff2
-     SF-Pro-Text-Semibold.woff2  SF-Pro-Display-Semibold.woff2
-     SF-Pro-Text-Bold.woff2      SF-Pro-Display-Bold.woff2
-
-   Until then the local() lookups pick up the system copy on macOS, and
-   everyone else falls through to Inter, which is bundled below.
+   To bundle SF Pro as well, see app/fonts-sf-pro.css and uncomment the
+   import on the next line.
    ------------------------------------------------------------------ */
+
+/* @import "./fonts-sf-pro.css"; */
 
 @font-face {
   font-family: "SF Pro Text";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: local("SF Pro Text Regular"), local("SFProText-Regular"),
-    url("/fonts/SF-Pro-Text-Regular.woff2") format("woff2");
+  src: local("SF Pro Text Regular"), local("SFProText-Regular");
 }
 @font-face {
   font-family: "SF Pro Text";
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: local("SF Pro Text Medium"), local("SFProText-Medium"),
-    url("/fonts/SF-Pro-Text-Medium.woff2") format("woff2");
+  src: local("SF Pro Text Medium"), local("SFProText-Medium");
 }
 @font-face {
   font-family: "SF Pro Text";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: local("SF Pro Text Semibold"), local("SFProText-Semibold"),
-    url("/fonts/SF-Pro-Text-Semibold.woff2") format("woff2");
+  src: local("SF Pro Text Semibold"), local("SFProText-Semibold");
 }
 @font-face {
   font-family: "SF Pro Text";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: local("SF Pro Text Bold"), local("SFProText-Bold"),
-    url("/fonts/SF-Pro-Text-Bold.woff2") format("woff2");
+  src: local("SF Pro Text Bold"), local("SFProText-Bold");
 }
 @font-face {
   font-family: "SF Pro Display";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: local("SF Pro Display Regular"), local("SFProDisplay-Regular"),
-    url("/fonts/SF-Pro-Display-Regular.woff2") format("woff2");
+  src: local("SF Pro Display Regular"), local("SFProDisplay-Regular");
 }
 @font-face {
   font-family: "SF Pro Display";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: local("SF Pro Display Semibold"), local("SFProDisplay-Semibold"),
-    url("/fonts/SF-Pro-Display-Semibold.woff2") format("woff2");
+  src: local("SF Pro Display Semibold"), local("SFProDisplay-Semibold");
 }
 @font-face {
   font-family: "SF Pro Display";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: local("SF Pro Display Bold"), local("SFProDisplay-Bold"),
-    url("/fonts/SF-Pro-Display-Bold.woff2") format("woff2");
+  src: local("SF Pro Display Bold"), local("SFProDisplay-Bold");
 }
 
 /* ------------------------------------------------------------------

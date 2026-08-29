@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { allCertificates, allFolders, allNotes, allProjects, config } from "@/lib/content";
 
 /**
@@ -18,8 +20,9 @@ export default function Home() {
       </p>
 
       <p style={{ fontSize: "var(--text-body)", lineHeight: 1.6 }}>
-        Scaffold only. The desktop shell arrives in phase 3. Content is
-        loaded and validated, so the structure below is real.
+        The desktop shell arrives in phase 3. The document routes are live:{" "}
+        <Link href="/work">Work</Link>, <Link href="/certificates">Certificates</Link>{" "}
+        and <Link href="/cv">CV</Link>.
       </p>
 
       <dl style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "4px 16px", fontSize: "var(--text-base)" }}>
@@ -41,7 +44,7 @@ export default function Home() {
               .filter((project) => project.folder === folder.id)
               .map((project) => (
                 <li key={project.slug}>
-                  {project.title}
+                  <Link href={`/work/${project.slug}`}>{project.title}</Link>
                   {project.isHero ? " (highlight)" : ""}
                 </li>
               ))}
