@@ -1,0 +1,89 @@
+{
+  "name": "Raha Khodabakhshi",
+  "title": "Experience and Immersive Environments Designer",
+  "location": "Amsterdam, the Netherlands",
+  "email": "TODO-replace@example.com",
+  "website": "https://rahatoon.com",
+  "summary": "I build installations, interfaces and identities that ask people to notice something they would otherwise walk past. I study Communication and Multimedia Design at Hogeschool van Amsterdam, I studied fashion before that, and I am Project Coordinator at SESI, an HvA platform for dialogue, social impact and inclusion.",
+  "languages": [
+    { "name": "English", "level": "Fluent" },
+    { "name": "Dutch", "level": "TODO: level" },
+    { "name": "Farsi", "level": "Native" }
+  ],
+  "experience": [
+    {
+      "title": "Project Coordinator",
+      "organisation": "SESI, Hogeschool van Amsterdam",
+      "location": "Amsterdam",
+      "start": "TODO: YYYY",
+      "end": "Present",
+      "description": "SESI is a student platform for dialogue, social impact and inclusion.",
+      "bullets": [
+        "Run Make and Learn, a monthly workshop series where a craft carries a culture.",
+        "TODO: the programme and budget scope of the role.",
+        "Design the identity, campaigns and print for the platform and its events."
+      ]
+    },
+    {
+      "title": "Designer and maker, freelance",
+      "organisation": "Independent",
+      "location": "Amsterdam",
+      "start": "TODO: YYYY",
+      "end": "Present",
+      "bullets": [
+        "Installation and interaction work, including Fana and Innergroove.",
+        "TODO: named clients, if they can be named."
+      ]
+    },
+    {
+      "title": "TODO: your title",
+      "organisation": "Krokant Agency",
+      "location": "TODO: city",
+      "start": "TODO: YYYY",
+      "end": "TODO: YYYY",
+      "bullets": ["TODO: what you were responsible for."]
+    },
+    {
+      "title": "TODO: your title",
+      "organisation": "Studio Jet van Dijk",
+      "location": "TODO: city",
+      "start": "TODO: YYYY",
+      "end": "TODO: YYYY",
+      "bullets": ["TODO: what you were responsible for."]
+    }
+  ],
+  "education": [
+    {
+      "title": "Communication and Multimedia Design",
+      "organisation": "Hogeschool van Amsterdam",
+      "location": "Amsterdam",
+      "start": "TODO: YYYY",
+      "end": "Present"
+    },
+    {
+      "title": "TODO: fashion programme name",
+      "organisation": "TODO: institution",
+      "location": "TODO: city",
+      "start": "TODO: YYYY",
+      "end": "TODO: YYYY"
+    }
+  ],
+  "skills": [
+    {
+      "group": "Immersive and physical",
+      "items": ["TouchDesigner", "Arduino", "Blender", "Fusion 360", "Projection mapping", "CNC", "Sensors and servos"]
+    },
+    {
+      "group": "Code",
+      "items": ["JavaScript", "TypeScript", "Python", "WebGL and GLSL", "PHP and WordPress", "Next.js"]
+    },
+    {
+      "group": "Design",
+      "items": ["Figma", "Illustrator", "InDesign", "Photoshop", "After Effects", "Identity systems", "Print production"]
+    },
+    {
+      "group": "Practice",
+      "items": ["Facilitation", "Programme design", "Concept development", "Pattern cutting and costume"]
+    }
+  ]
+}

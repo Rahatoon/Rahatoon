@@ -1,0 +1,30 @@
+[
+  {
+    "id": "touchdesigner-foundations",
+    "title": "TODO: certificate title",
+    "issuer": "TODO: issuing organisation",
+    "issuedDate": "2025-06",
+    "category": "technical",
+    "credentialId": "TODO-credential-id",
+    "verifyUrl": "https://example.com/TODO-verify",
+    "file": "/certificates/TODO-placeholder.pdf",
+    "thumbnail": "/certificates/thumb/TODO-placeholder.avif",
+    "description": "TODO: one line on what this covered."
+  },
+  {
+    "id": "nt2-dutch",
+    "title": "TODO: language certificate title",
+    "issuer": "TODO: issuing organisation",
+    "issuedDate": "2024-09",
+    "category": "language",
+    "description": "TODO: one line on the level reached."
+  },
+  {
+    "id": "facilitation-workshop",
+    "title": "TODO: workshop certificate title",
+    "issuer": "Hogeschool van Amsterdam",
+    "issuedDate": "2024-03",
+    "category": "workshop",
+    "description": "TODO: one line on what this covered."
+  }
+]

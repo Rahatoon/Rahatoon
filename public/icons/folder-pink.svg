@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Folder">
+  <title>Folder</title>
+  <defs>
+    <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9a8cd"/>
+      <stop offset="1" stop-color="#ec5fa0"/>
+    </linearGradient>
+    <linearGradient id="fb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9a8cd" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ec5fa0" stop-opacity=".85"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 36a6 6 0 0 1 6-6h34l10 10h52a6 6 0 0 1 6 6v8H10z" fill="url(#fb)"/>
+  <path d="M10 48h108v50a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="url(#fg)"/>
+  <path d="M10 48h108v4H10z" fill="#fff" opacity=".25"/>
+</svg>
