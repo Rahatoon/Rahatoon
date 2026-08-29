@@ -19,7 +19,7 @@ rendering something broken.
 slug: "my-project"          # must match the filename
 title: "My Project"
 subtitle: "One line, shown under the icon"
-folder: "immersive"         # immersive | coding | brand | fashion | experiments | concepts
+folder: "immersive"         # immersive | coding | graphic-design | fashion | experiments | events | concepts
 secondaryFolders: ["concepts"]   # optional, for work that belongs in two places
 isHero: true                # shows on the desktop itself
 year: 2026
@@ -44,7 +44,7 @@ links:
 cover:
   src: "/projects/my-project/cover.jpg"
   alt: "A real description. Never empty, never the word image."
-gallery: []
+gallery: []                 # each item may set aspect, span: 2, and poster
 iterations:
   - label: "v1, what it was"
     date: "2026 Q1"
@@ -71,10 +71,19 @@ worth seeing.
 
 ## Other content
 
-- `content/about.mdx` is the Notes app.
+- `content/notes/*.mdx` are the Notes app's notes, one file each. `title` and
+  `order` are required; `order` decides the list, so renaming a file cannot
+  reshuffle it.
+- `content/certificates/certificates.json` drives the Certificates app, zod
+  validated at build time with duplicate ids rejected.
+- `content/site.config.ts` holds the name, the identity line, the dock's
+  contents and order, and the Apple attribution.
 - `content/cv.json` drives `/cv`, and is zod validated too.
 - `content/links.ts` holds the social links. Each entry declares the host its
   icon promises, and the build fails if a link ever points somewhere else.
+
+`node scripts/check-credits.mjs` asserts the Apple attribution appears, in the
+spec's exact wording, everywhere it is required.
 
 ## The placeholder content, and replacing it
 

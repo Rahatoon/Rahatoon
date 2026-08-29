@@ -1,0 +1,27 @@
+[
+  {
+    "id": "todo-certificate-1",
+    "title": "TODO: certificate title",
+    "issuer": "TODO: issuing body",
+    "issuedDate": "2025-01",
+    "category": "design",
+    "description": "TODO: one line on what this covered."
+  },
+  {
+    "id": "todo-certificate-2",
+    "title": "TODO: certificate title",
+    "issuer": "TODO: issuing body",
+    "issuedDate": "2024-06",
+    "category": "technical",
+    "credentialId": "TODO: credential id, or remove this field",
+    "description": "TODO: one line on what this covered."
+  },
+  {
+    "id": "todo-certificate-3",
+    "title": "TODO: certificate title",
+    "issuer": "TODO: issuing body",
+    "issuedDate": "2023-09",
+    "category": "language",
+    "description": "TODO: one line on what this covered."
+  }
+]

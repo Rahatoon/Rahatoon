@@ -103,8 +103,10 @@ export function Terminal({ projects, onOpen }: Props) {
       case "whoami":
         out.push(
           "Raha Khodabakhshi",
-          "Fourth year Communication and Multimedia Design, Hogeschool van Amsterdam.",
-          "Immersive installation, creative technology, brand identity, conceptual fashion.",
+          "Experience and Immersive Environments Designer, Amsterdam.",
+          "Communication and Multimedia Design at Hogeschool van Amsterdam.",
+          "Project Coordinator at SESI.",
+          "Immersive installation, creative technology, graphic design, costume.",
         );
         break;
       case "cv":

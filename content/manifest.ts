@@ -3,9 +3,12 @@ import path from "node:path";
 import matter from "gray-matter";
 import { remark } from "remark";
 import html from "remark-html";
+import { z } from "zod";
 import {
   FOLDERS,
   FOLDER_LABELS,
+  certificateSchema,
+  type Certificate,
   type Folder,
   type Project,
   projectFrontmatterSchema,
@@ -99,6 +102,67 @@ export { FOLDER_LABELS };
 
 /** content/about.mdx, compiled for the Notes app. */
 export function getAboutHtml(): string {
-  const raw = fs.readFileSync(path.join(process.cwd(), "content", "about.mdx"), "utf8");
-  return compileBody(matter(raw).content.trim());
+  return getNotes()[0]?.bodyHtml ?? "";
+}
+
+export type Note = {
+  slug: string;
+  title: string;
+  order: number;
+  bodyHtml: string;
+  /** Plain text, for the note list's preview line and for search. */
+  excerpt: string;
+};
+
+/**
+ * The Notes app's contents, one file per note, ordered by the `order` field so
+ * renaming a file cannot reshuffle the list.
+ */
+export function getNotes(): Note[] {
+  const dir = path.join(process.cwd(), "content", "notes");
+  const notes = fs
+    .readdirSync(dir)
+    .filter((file) => file.endsWith(".mdx"))
+    .map((file) => {
+      const parsed = matter(fs.readFileSync(path.join(dir, file), "utf8"));
+      const data = parsed.data as { title?: unknown; order?: unknown };
+      if (typeof data.title !== "string" || typeof data.order !== "number") {
+        throw new Error(
+          `content/notes/${file}: needs a string "title" and a number "order".`,
+        );
+      }
+      const body = parsed.content.trim();
+      return {
+        slug: file.replace(/^\d+-/, "").replace(/\.mdx$/, ""),
+        title: data.title,
+        order: data.order,
+        bodyHtml: compileBody(body),
+        excerpt: body.replace(/[#*`>_\-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120),
+      };
+    });
+
+  return notes.sort((a, b) => a.order - b.order);
+}
+
+/** Certificates, newest first. Validated the same way projects are. */
+export function getCertificates(): Certificate[] {
+  const file = path.join(process.cwd(), "content", "certificates", "certificates.json");
+  const parsed = z.array(certificateSchema).safeParse(JSON.parse(fs.readFileSync(file, "utf8")));
+
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((issue) => `  [${issue.path.join(".")}] ${issue.message}`)
+      .join("\n");
+    throw new Error(`content/certificates/certificates.json is invalid:\n${issues}`);
+  }
+
+  const ids = new Set<string>();
+  for (const certificate of parsed.data) {
+    if (ids.has(certificate.id)) {
+      throw new Error(`Duplicate certificate id: ${certificate.id}`);
+    }
+    ids.add(certificate.id);
+  }
+
+  return parsed.data.sort((a, b) => b.issuedDate.localeCompare(a.issuedDate));
 }

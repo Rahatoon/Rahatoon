@@ -3,9 +3,10 @@ import { z } from "zod";
 export const FOLDERS = [
   "immersive",
   "coding",
-  "brand",
+  "graphic-design",
   "fashion",
   "experiments",
+  "events",
   "concepts",
 ] as const;
 
@@ -15,10 +16,11 @@ export type Folder = z.infer<typeof folderSchema>;
 
 export const FOLDER_LABELS: Record<Folder, string> = {
   immersive: "Immersive & Interactive",
-  coding: "Creative Coding",
-  brand: "Brand & Graphic Design",
-  fashion: "Fashion & Performance",
+  coding: "Creative Coding & Web",
+  "graphic-design": "Graphic Design",
+  fashion: "Fashion & Costume",
   experiments: "Experiments & DIY",
+  events: "Workshops & Events",
   concepts: "Concepts & Unbuilt",
 };
 
@@ -38,6 +40,12 @@ export const galleryItemSchema = z.object({
   alt: z.string().min(1),
   caption: z.string(),
   type: z.enum(["image", "video"]),
+  /** Lets the masonry place an item without measuring it first. */
+  aspect: z.enum(["portrait", "landscape", "square"]).optional(),
+  /** 2 breaks the item out to full width wherever it falls. */
+  span: z.union([z.literal(1), z.literal(2)]).optional(),
+  /** Video thumbnail, shown before playback starts. */
+  poster: z.string().optional(),
 });
 
 export const iterationSchema = z.object({
@@ -90,3 +98,42 @@ export type Project = ProjectFrontmatter & {
   /** The same body compiled to HTML, for the Case Study window in the shell. */
   bodyHtml: string;
 };
+
+export const CERTIFICATE_CATEGORIES = [
+  "design",
+  "technical",
+  "language",
+  "workshop",
+  "education",
+  "other",
+] as const;
+
+export const certificateCategorySchema = z.enum(CERTIFICATE_CATEGORIES);
+
+export type CertificateCategory = z.infer<typeof certificateCategorySchema>;
+
+export const CERTIFICATE_CATEGORY_LABELS: Record<CertificateCategory, string> = {
+  design: "Design",
+  technical: "Technical",
+  language: "Language",
+  workshop: "Workshop",
+  education: "Education",
+  other: "Other",
+};
+
+export const certificateSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  issuer: z.string().min(1),
+  /** YYYY-MM. Kept as a string so a month with no day stays a month. */
+  issuedDate: z.string().regex(/^\d{4}-\d{2}$/, "issuedDate must be YYYY-MM"),
+  expiryDate: z.string().regex(/^\d{4}-\d{2}$/).optional(),
+  credentialId: z.string().optional(),
+  verifyUrl: z.string().url().optional(),
+  category: certificateCategorySchema,
+  file: z.string().optional(),
+  thumbnail: z.string().optional(),
+  description: z.string().optional(),
+});
+
+export type Certificate = z.infer<typeof certificateSchema>;

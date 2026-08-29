@@ -1,7 +1,7 @@
 {
   "name": "Raha Khodabakhshi",
   "portfolioName": "Rahatoon",
-  "headline": "Communication and Multimedia Design student, immersive installation and creative technology",
+  "headline": "Experience and Immersive Environments Designer",
   "location": "Amsterdam, Netherlands",
   "email": "placeholder@example.com",
   "links": [
@@ -22,30 +22,30 @@
       "url": "https://github.com/placeholder"
     }
   ],
-  "summary": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+  "summary": "I am an Experience and Immersive Environments Designer based in the Netherlands. I build installations, interfaces and identities that ask people to notice something they would otherwise walk past. TODO: two more sentences in your own words.",
   "education": [
     {
       "institution": "Hogeschool van Amsterdam",
       "program": "Communication and Multimedia Design",
       "start": "2022",
       "end": "2026 (expected)",
-      "note": "Fourth year"
+      "note": "Communication and Multimedia Design"
     }
   ],
   "experience": [
     {
-      "role": "Lorem Ipsum Designer",
-      "organisation": "Dolor Sit Amet Studio",
-      "start": "2024",
-      "end": "2025",
-      "summary": "Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      "role": "Project Coordinator",
+      "organisation": "SESI, Hogeschool van Amsterdam",
+      "start": "TODO",
+      "end": "Present",
+      "summary": "TODO: what the role covers, the monthly workshop series, and the events and materials around it."
     },
     {
-      "role": "Consectetur Adipiscing Intern",
-      "organisation": "Eiusmod Tempor B.V.",
-      "start": "2023",
-      "end": "2024",
-      "summary": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip."
+      "role": "TODO: earlier role",
+      "organisation": "TODO: organisation",
+      "start": "TODO",
+      "end": "TODO",
+      "summary": "TODO: one line on responsibilities and outcomes."
     }
   ],
   "skills": {
@@ -58,9 +58,9 @@
       "WordPress"
     ],
     "languages": [
-      "Lorem (native)",
-      "Ipsum (fluent)",
-      "Dolor (basic)"
+      "English",
+      "Dutch",
+      "Farsi"
     ]
   },
   "awards": [

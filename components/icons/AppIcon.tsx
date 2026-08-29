@@ -56,9 +56,10 @@ const TILES: Record<AppIconName, [string, string]> = {
 export const FOLDER_TONES: Record<Folder, [string, string]> = {
   immersive: ["#B79BFF", "#6A43D6"],
   coding: ["#7FE08A", "#1E9A4E"],
-  brand: ["#FFA08A", "#DD4F38"],
+  "graphic-design": ["#FFA08A", "#DD4F38"],
   fashion: ["#FF9CC9", "#D4407B"],
   experiments: ["#FFD166", "#DC8A00"],
+  events: ["#7BD8F0", "#0E86AE"],
   concepts: ["#A8C4E8", "#4E7AAE"],
 };
 
